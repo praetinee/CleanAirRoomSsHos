@@ -125,7 +125,8 @@ body{
 .prow span{font-size:.8rem;color:var(--ink-dim);line-height:1.6}
 
 /* ---------- สี่วิธี ---------- */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:450px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:520px}
+@media (max-width:640px){.tiles{grid-template-columns:1fr;gap:8px}.tile{padding:10px 14px}}
 .tile{border:1px solid var(--line);background:rgba(13,20,34,.6);border-radius:10px;padding:14px}
 .tile h4{margin:0 0 6px;font-size:.9rem;font-weight:500;color:#fff}
 .tile .m{font-size:1.5rem;font-weight:600;color:var(--accent);line-height:1.1}
@@ -201,16 +202,6 @@ body{
 <div id="stage">
   <canvas id="dust"></canvas>
 
-  <div class="layer" data-stage="pm">
-    <div class="pm-wrap">
-      <div class="pm-label">ค่าฝุ่น PM2.5 สันทราย ขณะนี้</div>
-      <div class="pm-num" id="pm-num">--</div>
-      <div class="pm-unit">ไมโครกรัมต่อลูกบาศก์เมตร</div>
-      <div class="pm-word" id="pm-word" style="color:#94a3b8">กำลังโหลด</div>
-      <span class="pm-time" id="pm-time"></span>
-    </div>
-  </div>
-
   <div class="layer" data-stage="status">
     <div style="text-align:center">
       <div class="stat-pair">
@@ -223,10 +214,6 @@ body{
         <span><i style="background:rgba(148,163,184,.5)"></i> ยังไม่ได้ลงทะเบียน <b id="lg-noreg">-</b></span>
       </div>
     </div>
-  </div>
-
-  <div class="layer" data-stage="people">
-    <div class="people-list" id="people-list"></div>
   </div>
 
   <div class="layer" data-stage="levels">
@@ -270,48 +257,29 @@ body{
 <!-- ============ ข้อความที่เลื่อน ============ -->
 <main id="steps">
 
-  <section class="step" data-stage="pm">
-    <div class="card">
-      <p class="eyebrow">ห้องปลอดฝุ่น ปีงบประมาณ 2569</p>
-      <h1>อากาศที่คนไข้หายใจ ตอนนี้เป็นแบบนี้</h1>
-      <p>ตัวเลขด้านข้างคือค่าฝุ่น PM2.5 ที่วัดได้จริงในพื้นที่ ณ เวลานี้ ไม่ใช่ค่าเฉลี่ยรายปีและไม่ใช่ตัวเลขสมมติ</p>
-      <p>เกณฑ์กรมอนามัยกำหนดว่าในห้องปลอดฝุ่นต้องมีค่าฝุ่น <strong>ไม่เกิน 37.5</strong> ไมโครกรัมต่อลูกบาศก์เมตร และถ้าจะผ่านค่าเฝ้าระวังคุณภาพอากาศในอาคารต้อง <strong>ไม่เกิน 25</strong></p>
-      <div class="scroll-cue">เลื่อนลงเพื่อดูต่อ</div>
-    </div>
-  </section>
-
   <section class="step" data-stage="status">
     <div class="card">
-      <p class="eyebrow">สถานะวันนี้</p>
-      <h2 id="h-status">เราสำรวจครบแล้ว และนี่คือภาพรวม</h2>
-      <p id="status-text">แต่ละจุดด้านข้างคือหนึ่งพื้นที่ที่สำรวจจริง</p>
+      <p class="eyebrow">ห้องปลอดฝุ่น ปีงบประมาณ 2569</p>
+      <h1 id="h-status">สำรวจครบแล้ว และนี่คือภาพรวม</h1>
+      <p id="status-text"></p>
       <p class="hint" id="status-sub"></p>
-    </div>
-  </section>
-
-  <section class="step" data-stage="people">
-    <div class="card">
-      <p class="eyebrow">ห้องที่ควรจัดการก่อน</p>
-      <h2>เริ่มจากห้องที่คนเปราะบางที่สุดอยู่</h2>
-      <p>ลำดับนี้ไม่ได้เรียงตามขนาดห้องหรือราคา แต่เรียงตาม<strong>ความเปราะบางของคนที่อยู่ในห้องและระยะเวลาที่เขาต้องอยู่</strong> ทารกแรกเกิดมาก่อนเด็กโต ผู้ป่วยวิกฤตมาก่อนผู้ป่วยนอก</p>
-      <p id="people-count" class="hint">กำลังเรียงลำดับพื้นที่ที่ควรทำก่อน...</p>
+      <div class="scroll-cue">เลื่อนลงเพื่อดูต่อ</div>
     </div>
   </section>
 
   <section class="step" data-stage="levels">
     <div class="card">
       <p class="eyebrow">จัดลำดับ</p>
-      <h2>จุดเดิมทั้งหมด แบ่งใหม่เป็น 4 ระดับ</h2>
-      <p>จุดที่เป็น positive pressure อยู่แล้วถูกตัดออกจากแผนใช้งบ ที่เหลือจัดเป็น 4 ระดับตามกลุ่มผู้ใช้บริการ เพื่อให้อนุมัติเป็นขั้นได้ ไม่ต้องรอทำทีเดียวทั้งโรงพยาบาล</p>
-      <p class="hint" id="levels-sub"></p>
+      <h2>แบ่งเป็น 4 ระดับ</h2>
+      <p>แบ่งตามความเปราะบางของผู้เข้ารับบริการ</p>
     </div>
   </section>
 
   <section class="step" data-stage="methods">
     <div class="card">
       <p class="eyebrow">ทางออก</p>
-      <h2>แก้ได้ 4 วิธี ไม่ต้องรื้ออาคาร</h2>
-      <p>แต่ละห้องเหมาะกับวิธีไม่เหมือนกัน ห้องแอร์เหมาะกับเครื่องฟอก ห้องพัดลมเหมาะกับการเติมอากาศผ่านแผ่นกรอง ห้องที่งบจำกัดเริ่มจากแผ่นกรองติดแอร์ก่อนได้</p>
+      <h2>วิธีการปรับแก้</h2>
+      <p>แต่ละห้องเหมาะกับวิธีไม่เหมือนกัน ห้องแอร์เหมาะกับเครื่องฟอก/เสริมแผ่น HEPA ห้องพัดลมเหมาะกับการเติมอากาศผ่านแผ่นกรอง</p>
       <p class="hint" id="methods-neg"></p>
     </div>
   </section>
@@ -319,7 +287,7 @@ body{
   <section class="step" data-stage="cadr">
     <div class="card">
       <p class="eyebrow">เครื่องฟอกต้องใหญ่แค่ไหน</p>
-      <h2>ไม่ใช่ห้องละเครื่อง แต่คิดจากปริมาตร</h2>
+      <h2>จำนวนเครื่องฟอกต่อห้อง เพื่อให้ได้ประสิทธิภาพในการฟอกสูงสุด</h2>
       <p>กรมอนามัยกำหนดว่าค่า CADR ของเครื่องต้องได้อย่างน้อย <strong>3 เท่าของปริมาตรห้องต่อชั่วโมง</strong> ห้องใหญ่จึงต้องใช้หลายเครื่อง ลองลากดูได้</p>
       <label class="hint" for="area-slider">ขนาดห้อง <span id="slider-val">40</span> ตร.ม.</label>
       <input class="slider" id="area-slider" type="range" min="10" max="150" step="5" value="40">
@@ -374,10 +342,10 @@ body{
   var P = window.PlanCore;
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var allRows = [], planRooms = [], settings = P.defaultSettings(), sum = null, pmValue = null;
+  var allRows = [], planRooms = [], settings = P.defaultSettings(), sum = null;
 
   /* ================= ฝุ่นบน canvas ================= */
-  var DENSITY = { pm: 1, status: .72, people: .6, levels: .5, methods: .3, cadr: .16, budget: .08, choice: .04 };
+  var DENSITY = { status: .9, levels: .55, methods: .3, cadr: .16, budget: .08, choice: .04 };
   var cv = document.getElementById("dust"), ctx = cv.getContext("2d");
   var parts = [], MAX = 0, density = 1, target = 1, dustColor = "226,232,240";
 
@@ -451,7 +419,7 @@ body{
       });
     }, { rootMargin: "-45% 0px -45% 0px", threshold: 0 });
     document.querySelectorAll(".step").forEach(function (s) { io.observe(s); });
-    setStage("pm");
+    setStage("status");
 
     var fill = document.getElementById("progress-fill");
     window.addEventListener("scroll", function () {
@@ -461,43 +429,6 @@ body{
 
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") window.location.href = "index.html";
-    });
-  }
-
-  /* ================= ค่าฝุ่นสด ================= */
-  function pmWord(v) {
-    if (v <= 15) return ["คุณภาพอากาศดีมาก", "#34d399"];
-    if (v <= 25) return ["คุณภาพอากาศดี", "#a3e635"];
-    if (v <= 37.5) return ["ปานกลาง", "#fbbf24"];
-    if (v <= 75) return ["เริ่มมีผลต่อสุขภาพ", "#fb923c"];
-    return ["มีผลต่อสุขภาพ", "#f87171"];
-  }
-  function loadPM25() {
-    Papa.parse(CSV_PM25, {
-      download: true, header: true, skipEmptyLines: true,
-      complete: function (res) {
-        try {
-          var rows = res.data || [];
-          var last = rows[rows.length - 1] || {};
-          var v = parseFloat(last["PM2.5"]);
-          if (isNaN(v)) throw new Error("no value");
-          pmValue = v;
-          var w = pmWord(v);
-          document.getElementById("pm-num").textContent = v.toLocaleString("th-TH");
-          document.getElementById("pm-num").style.color = w[1];
-          var el = document.getElementById("pm-word");
-          el.textContent = w[0]; el.style.color = w[1];
-          document.getElementById("pm-time").textContent = "อัปเดต " + (last["Datetime"] || "-");
-          if (v > 37.5) dustColor = "251,191,36";
-        } catch (err) {
-          document.getElementById("pm-num").textContent = "—";
-          document.getElementById("pm-word").textContent = "ยังไม่ได้รับค่าจากสถานีวัด";
-        }
-      },
-      error: function () {
-        document.getElementById("pm-num").textContent = "—";
-        document.getElementById("pm-word").textContent = "ยังไม่ได้รับค่าจากสถานีวัด";
-      }
     });
   }
 
@@ -514,7 +445,6 @@ body{
   }
 
   function start() {
-    loadPM25();
     Papa.parse(CSV_ROOMS, {
       download: true, header: true, skipEmptyLines: true,
       transformHeader: function (h) { return h.trim(); },
@@ -549,23 +479,6 @@ body{
     var stats = P.dashboardStats(allRows);
     sum = P.planSummary(planRooms, settings);
 
-    /* ฉาก people: พื้นที่ระดับ 1 เรียงตามความเปราะบาง
-       ruleIndex คือลำดับของกฎใน PLAN_RULES ซึ่งเรียงจากกลุ่มเปราะบางที่สุดลงมา
-       (ทารก/NICU มาก่อนกุมาร มาก่อน ICU ...) จึงใช้เรียงลำดับได้ตรงตามเจตนา */
-    var lv1 = planRooms.filter(function (r) { return P.roomLevel(r) === 1; })
-      .sort(function (a, b) {
-        if (a.ruleIndex !== b.ruleIndex) return a.ruleIndex - b.ruleIndex;
-        return a.name.localeCompare(b.name, "th");
-      });
-    var showList = lv1.slice(0, window.innerWidth < 1024 ? 4 : 5);
-    document.getElementById("people-list").innerHTML = showList.map(function (r, i) {
-      return '<div class="prow" style="animation-delay:' + (i * 0.12) + 's"><b>' +
-        P.esc(r.name || "ไม่ระบุชื่อ") + '</b><span>' + P.esc(P.roomReason(r)) + '</span></div>';
-    }).join("") || '<div class="prow"><b>ยังไม่มีพื้นที่ระดับ 1</b><span>ตรวจสอบการจัดระดับในหน้าตาราง</span></div>';
-    document.getElementById("people-count").textContent =
-      "พื้นที่ระดับเร่งด่วนที่สุดมี " + lv1.length + " แห่ง" +
-      (lv1.length > showList.length ? " แสดง " + showList.length + " อันดับแรก" : "");
-
     /* ฉาก status: สำรวจเท่าไร และลงทะเบียนปีล่าสุดไปแล้วเท่าไร */
     var LY = stats.latestYear, beLY = LY ? "25" + LY : "";
     var regAreas = LY && stats.reg[LY] ? stats.reg[LY].areas : 0;
@@ -584,7 +497,7 @@ body{
     document.getElementById("h-status").textContent =
       "สำรวจแล้ว " + stats.totalAreas + " พื้นที่ รวม " + stats.totalRooms + " ห้องย่อย";
     document.getElementById("status-text").innerHTML =
-      "แต่ละจุดด้านข้างคือหนึ่งพื้นที่ที่สำรวจจริง ปี " + beLY + " ลงทะเบียนเป็นห้องปลอดฝุ่นไปแล้ว <strong>" +
+      "ปี " + beLY + " ลงทะเบียนเป็นห้องปลอดฝุ่นไปแล้ว <strong>" +
       regAreas + " พื้นที่ คิดเป็น " + regRooms + " ห้องย่อย</strong>";
     document.getElementById("status-sub").textContent =
       "เหลืออีก " + (stats.totalAreas - regAreas) + " พื้นที่ หรือ " + (stats.totalRooms - regRooms) +
@@ -599,11 +512,6 @@ body{
       return '<div class="lv-col"><h4>ระดับ ' + lv + '</h4><div class="c">' +
         P.esc(P.PLAN_LEVEL_SHORT[lv]) + '<br>' + rooms.length + ' จุด</div><div class="dots">' + dots + '</div></div>';
     }).join("");
-    var positives = allRows.length - planRooms.length;
-    document.getElementById("levels-sub").textContent =
-      positives > 0
-        ? "มี " + positives + " พื้นที่ที่เป็น positive pressure อยู่แล้ว ตัดออกจากแผนใช้งบ เหลือ " + planRooms.length + " พื้นที่ที่ต้องจัดลำดับ"
-        : "ทั้ง " + planRooms.length + " พื้นที่เข้าสู่การจัดลำดับ";
 
     /* ฉาก methods: หมายเหตุห้องความดันลบ */
     var negCount = planRooms.filter(function (r) { return r.pressure === "negative"; }).length;
@@ -612,12 +520,11 @@ body{
       : "";
 
     /* ฉาก methods: นับวิธีที่เลือก */
-    var order = ["purifier", "pp", "sheet", "other"];
+    var order = ["purifier", "pp", "sheet"];
     var notes = {
       purifier: "เหมาะกับห้องแอร์ที่ปิดได้",
       pp: "เหมาะกับห้องพัดลม เติมอากาศผ่านแผ่นกรอง",
       sheet: "ถูกและเร็ว แต่กรองได้น้อยกว่า",
-      other: "ใช้เสริม ไม่ใช้เดี่ยว"
     };
     document.getElementById("tiles").innerHTML = order.map(function (m) {
       var c = sum.methods[m] || 0;
@@ -706,7 +613,6 @@ body{
     document.getElementById("pr-date").textContent =
       "สำรวจ " + stats.totalAreas + " พื้นที่ รวม " + stats.totalRooms + " ห้องย่อย" +
       (LY ? " · ลงทะเบียนปี " + beLY + " แล้ว " + regAreas + " พื้นที่" : "") +
-      (pmValue != null ? " · ค่าฝุ่นขณะจัดทำ " + pmValue + " มคก./ลบ.ม." : "") +
       " · พิมพ์เมื่อ " + new Date().toLocaleString("th-TH");
 
     document.getElementById("loader").classList.add("hide");
