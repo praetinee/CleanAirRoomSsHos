@@ -68,10 +68,14 @@ body{
   .prow b{font-size:.86rem}
   .prow span{font-size:.74rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .people-list{gap:7px}
+  .completeness{margin-bottom:12px;padding:10px 12px}
+  .brow{margin-bottom:7px}
+  .btop{margin-bottom:3px;font-size:.78rem}
+  .total{margin-top:8px;padding-top:8px}
+  .total .t,.total .d{display:none}
+  .total .v{font-size:1.6rem}
+  .stat-pair{margin-bottom:14px}
 }
-
-.flow line{animation:flowdash 1.1s linear infinite}
-@keyframes flowdash{to{stroke-dashoffset:-20}}
 
 /* ---------- ฉาก 1 ค่าฝุ่นสด ---------- */
 .pm-wrap{text-align:center}
@@ -89,6 +93,17 @@ body{
 @keyframes pop{to{opacity:1;transform:scale(1)}}
 .dot.ok{background:var(--ok)}
 .dot.no{background:var(--warn)}
+.dot.off{background:rgba(148,163,184,.38)}
+.stat-pair{display:flex;justify-content:center;gap:44px;margin-bottom:22px}
+.stat-pair div{display:flex;flex-direction:column;align-items:center}
+.stat-pair b{font-size:clamp(2.2rem,7vmin,3.2rem);font-weight:600;line-height:1.1;color:#fff}
+.stat-pair span{font-size:.8rem;color:var(--ink-dim);margin-top:4px}
+.completeness{margin-bottom:22px;padding:14px 16px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.06);border-radius:10px}
+.ctop{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;margin-bottom:8px;flex-wrap:wrap}
+.ctop b{font-weight:500;color:var(--warn)}
+.ctop span{color:var(--ink)}
+.ctrack{height:9px;border-radius:999px;background:rgba(148,163,184,.14);overflow:hidden}
+.cfill{height:100%;width:0;border-radius:999px;background:var(--warn);transition:width 1s cubic-bezier(.2,.7,.3,1)}
 .dot.l1{background:var(--lv1)}.dot.l2{background:var(--lv2)}.dot.l3{background:var(--lv3)}.dot.l4{background:var(--lv4)}
 .legend{display:flex;gap:16px;justify-content:center;margin-top:18px;font-size:.8rem;color:var(--ink-dim);flex-wrap:wrap}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -100,21 +115,6 @@ body{
 .lv-col .dots{gap:5px;max-width:none}
 .lv-col .dot{width:13px;height:13px}
 
-/* ---------- ความคืบหน้ารายปี ---------- */
-.prog{width:100%;max-width:470px}
-.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.prog-row .py{width:64px;font-size:.82rem;color:var(--ink-dim);flex-shrink:0}
-.prog-row .pdots{display:flex;flex-wrap:wrap;gap:4px;flex:1}
-.prog-row .pdots i{width:12px;height:12px;border-radius:3px;background:var(--ink-faint);opacity:0;animation:pop .4s ease forwards}
-.layer:not(.on) .prog-row .pdots i{animation:none;opacity:0}
-.prog-row.latest .pdots i{background:var(--ok)}
-.prog-row .pn{width:50px;text-align:right;font-size:.82rem;color:var(--ink);flex-shrink:0}
-.prog-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.prog-chips span{font-size:.76rem;padding:4px 11px;border-radius:999px;border:1px solid}
-.prog-chips .up{color:var(--ok);border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.1)}
-.prog-chips .down{color:var(--warn);border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.1)}
-.prog-list{margin-top:12px;padding-left:11px;border-left:2px solid rgba(248,113,113,.45);font-size:.78rem;color:#fca5a5;line-height:1.8}
-
 /* ---------- กลุ่มเปราะบาง ---------- */
 .people-list{width:100%;max-width:460px;display:flex;flex-direction:column;gap:9px}
 .prow{border-left:3px solid var(--lv1);background:rgba(248,113,113,.07);padding:10px 14px;border-radius:0 6px 6px 0;
@@ -123,12 +123,6 @@ body{
 @keyframes slidein{to{opacity:1;transform:none}}
 .prow b{display:block;font-size:.92rem;font-weight:500;color:#fff;margin-bottom:3px}
 .prow span{font-size:.8rem;color:var(--ink-dim);line-height:1.6}
-
-/* ---------- ข้อยกเว้นห้องแยกโรค ---------- */
-.warnbox{max-width:420px;border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.07);border-radius:10px;padding:20px}
-.warnbox h4{margin:0 0 8px;font-size:1rem;font-weight:500;color:var(--bad)}
-.warnbox p{margin:0;font-size:.88rem;line-height:1.75;color:#cbd5e1}
-.warnbox ul{margin:10px 0 0;padding-left:18px;font-size:.82rem;color:var(--ink-dim)}
 
 /* ---------- สี่วิธี ---------- */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:450px}
@@ -217,76 +211,26 @@ body{
     </div>
   </div>
 
-  <div class="layer" data-stage="scale">
-    <svg viewBox="0 0 360 300" role="img" aria-label="เปรียบเทียบขนาดเส้นผม เม็ดเลือดแดง และฝุ่น PM2.5">
-      <circle cx="140" cy="140" r="108" fill="rgba(226,232,240,.07)" stroke="rgba(226,232,240,.45)" stroke-width="1"/>
-      <text x="140" y="276" text-anchor="middle" fill="#cbd5e1" font-size="13" font-family="Chakra Petch,sans-serif">เส้นผม 70 ไมครอน</text>
-      <circle cx="305" cy="92" r="11" fill="rgba(248,113,113,.3)" stroke="#f87171" stroke-width="1"/>
-      <text x="305" y="122" text-anchor="middle" fill="#fca5a5" font-size="11" font-family="Chakra Petch,sans-serif">เม็ดเลือดแดง 7</text>
-      <circle cx="305" cy="186" r="4" fill="#fbbf24"/>
-      <line x1="305" y1="195" x2="305" y2="212" stroke="rgba(251,191,36,.6)" stroke-width="1"/>
-      <text x="305" y="228" text-anchor="middle" fill="#fbbf24" font-size="11" font-family="Chakra Petch,sans-serif">PM2.5 = 2.5</text>
-      <text x="305" y="244" text-anchor="middle" fill="#fbbf24" font-size="11" font-family="Chakra Petch,sans-serif">ไมครอน</text>
-    </svg>
-  </div>
-
-  <div class="layer" data-stage="ingress">
-    <svg viewBox="0 0 380 300" role="img" aria-label="ผังอาคารแสดงช่องทางที่ฝุ่นเข้าสู่ภายใน">
-      <rect x="78" y="58" width="226" height="196" rx="8" fill="rgba(13,20,34,.75)" stroke="rgba(148,163,184,.45)" stroke-width="1"/>
-      <rect x="94" y="76" width="92" height="76" rx="4" fill="rgba(148,163,184,.08)" stroke="rgba(148,163,184,.3)" stroke-width="1"/>
-      <rect x="198" y="76" width="92" height="76" rx="4" fill="rgba(148,163,184,.08)" stroke="rgba(148,163,184,.3)" stroke-width="1"/>
-      <rect x="94" y="166" width="196" height="72" rx="4" fill="rgba(148,163,184,.08)" stroke="rgba(148,163,184,.3)" stroke-width="1"/>
-      <text x="140" y="118" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="Chakra Petch,sans-serif">หอผู้ป่วย</text>
-      <text x="244" y="118" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="Chakra Petch,sans-serif">ห้องตรวจ</text>
-      <text x="192" y="206" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="Chakra Petch,sans-serif">โถงรอตรวจ</text>
-      <g stroke="#fbbf24" stroke-width="1.6" fill="none" stroke-dasharray="5 5" class="flow">
-        <line x1="14" y1="108" x2="74" y2="108"/>
-        <line x1="192" y1="14" x2="192" y2="54"/>
-        <line x1="366" y1="196" x2="308" y2="196"/>
-      </g>
-      <text x="14" y="96" fill="#fbbf24" font-size="11" font-family="Chakra Petch,sans-serif">ช่องประตู</text>
-      <text x="192" y="10" text-anchor="middle" fill="#fbbf24" font-size="11" font-family="Chakra Petch,sans-serif">ช่องฝ้า ช่องท่อ</text>
-      <text x="366" y="184" text-anchor="end" fill="#fbbf24" font-size="11" font-family="Chakra Petch,sans-serif">ขอบหน้าต่าง</text>
-      <g fill="#fbbf24" opacity=".75">
-        <circle cx="120" cy="104" r="1.8"/><circle cx="156" cy="126" r="1.4"/><circle cx="216" cy="98" r="1.6"/>
-        <circle cx="258" cy="132" r="1.3"/><circle cx="150" cy="196" r="1.7"/><circle cx="232" cy="214" r="1.4"/>
-        <circle cx="196" cy="168" r="1.2"/><circle cx="108" cy="228" r="1.5"/>
-      </g>
-    </svg>
+  <div class="layer" data-stage="status">
+    <div style="text-align:center">
+      <div class="stat-pair">
+        <div><b id="st-areas">-</b><span>พื้นที่สำรวจ</span></div>
+        <div><b id="st-rooms">-</b><span>ห้องย่อย</span></div>
+      </div>
+      <div class="dots" id="dots-status"></div>
+      <div class="legend">
+        <span><i style="background:var(--ok)"></i> <span id="lg-reg-label">ลงทะเบียนแล้ว</span> <b id="lg-reg">-</b></span>
+        <span><i style="background:rgba(148,163,184,.5)"></i> ยังไม่ได้ลงทะเบียน <b id="lg-noreg">-</b></span>
+      </div>
+    </div>
   </div>
 
   <div class="layer" data-stage="people">
     <div class="people-list" id="people-list"></div>
   </div>
 
-  <div class="layer" data-stage="status">
-    <div style="text-align:center">
-      <div class="dots" id="dots-status"></div>
-      <div class="legend">
-        <span><i style="background:var(--ok)"></i> พร้อมลงทะเบียน <b id="lg-ready">-</b></span>
-        <span><i style="background:var(--warn)"></i> รอจัดหา <b id="lg-pending">-</b></span>
-      </div>
-    </div>
-  </div>
-
-  <div class="layer" data-stage="progress">
-    <div class="prog">
-      <div id="prog-rows"></div>
-      <div class="prog-chips" id="prog-chips"></div>
-      <div class="prog-list" id="prog-lapsed"></div>
-    </div>
-  </div>
-
   <div class="layer" data-stage="levels">
     <div class="lv-grid" id="lv-grid"></div>
-  </div>
-
-  <div class="layer" data-stage="tb">
-    <div class="warnbox">
-      <h4>ไม่ใช่ทุกห้องที่ควรเป็นห้องปลอดฝุ่น</h4>
-      <p id="tb-text">ห้องแยกโรคติดเชื้อทางอากาศต้องเป็น negative pressure เพื่อไม่ให้เชื้อออกนอกห้อง จึงไม่ปรับเป็นห้องปลอดฝุ่นแบบ positive pressure</p>
-      <ul id="tb-list"></ul>
-    </div>
   </div>
 
   <div class="layer" data-stage="methods">
@@ -305,11 +249,15 @@ body{
 
   <div class="layer" data-stage="budget">
     <div class="bars">
+      <div class="completeness">
+        <div class="ctop"><b>มีขนาดห้องแล้ว</b><span id="c-text">-</span></div>
+        <div class="ctrack"><div class="cfill" id="c-fill"></div></div>
+      </div>
       <div id="bars"></div>
       <div class="total">
-        <div class="t">งบรวมของวิธีที่เลือกไว้ทั้งหมด</div>
+        <div class="t">ประเมินราคาได้แล้วเท่านี้</div>
         <div class="v" id="b-total">-</div>
-        <div class="d">ตัวเลขนี้เป็นค่าประมาณจากสมมติฐานราคาต่อหน่วย ยังไม่ใช่ราคาจากใบเสนอราคา</div>
+        <div class="d" id="b-disclaimer">ยังไม่ใช่งบจริง เป็นเพียงขั้นต่ำจากพื้นที่ที่มีขนาดห้องแล้ว</div>
       </div>
     </div>
   </div>
@@ -332,48 +280,21 @@ body{
     </div>
   </section>
 
-  <section class="step" data-stage="scale">
+  <section class="step" data-stage="status">
     <div class="card">
-      <p class="eyebrow">ขนาดที่ทำให้มันอันตราย</p>
-      <h2>เล็กกว่าเส้นผมราว 28 เท่า</h2>
-      <p>ฝุ่นขนาด 2.5 ไมครอนเล็กกว่าเม็ดเลือดแดง จมูกและขนจมูกกรองไม่อยู่ มันจึงลงไปได้ถึงถุงลมและซึมเข้ากระแสเลือด</p>
-      <p>นี่คือเหตุผลที่การ "ปิดหน้าต่าง" หรือ "ติดมุ้งลวด" ไม่พอ ต้องมีอุปกรณ์ที่กรองอนุภาคระดับนี้ได้จริง</p>
-    </div>
-  </section>
-
-  <section class="step" data-stage="ingress">
-    <div class="card">
-      <p class="eyebrow">ฝุ่นเข้ามาได้อย่างไร</p>
-      <h2>อาคารไม่ได้ปิดสนิทอย่างที่คิด</h2>
-      <p>ฝุ่นข้างนอกไหลเข้าตามช่องประตูที่เปิดปิดทั้งวัน ขอบหน้าต่าง ช่องท่อและช่องฝ้า เมื่ออากาศข้างในมีแรงดันต่ำกว่าข้างนอก ฝุ่นก็ถูกดูดเข้ามาเรื่อย ๆ</p>
-      <p>เกณฑ์ประเมินข้อ 7 จึงกำหนดให้ปิดช่องรั่วต่าง ๆ และข้อ 9 กำหนดให้มีอุปกรณ์ลดฝุ่นที่ขนาดเหมาะกับห้อง โดยคุมอุณหภูมิไม่ให้เกิน 30 องศา</p>
+      <p class="eyebrow">สถานะวันนี้</p>
+      <h2 id="h-status">เราสำรวจครบแล้ว และนี่คือภาพรวม</h2>
+      <p id="status-text">แต่ละจุดด้านข้างคือหนึ่งพื้นที่ที่สำรวจจริง</p>
+      <p class="hint" id="status-sub"></p>
     </div>
   </section>
 
   <section class="step" data-stage="people">
     <div class="card">
-      <p class="eyebrow">ใครอยู่ในห้องเหล่านั้น</p>
-      <h2>คนที่รับผลกระทบก่อนคนอื่นเสมอ</h2>
-      <p>การจัดลำดับความเร่งด่วนในแผนนี้ไม่ได้เรียงตามขนาดห้องหรือราคา แต่เรียงตาม<strong>ความเปราะบางของคนที่อยู่ในห้อง</strong></p>
-      <p id="people-count" class="hint">กำลังรวบรวมพื้นที่ระดับเร่งด่วนที่สุด...</p>
-    </div>
-  </section>
-
-  <section class="step" data-stage="status">
-    <div class="card">
-      <p class="eyebrow">สถานะวันนี้</p>
-      <h2 id="h-status">เราสำรวจครบแล้ว และนี่คือภาพรวม</h2>
-      <p id="status-text">แต่ละจุดด้านข้างคือหนึ่งพื้นที่ที่สำรวจจริง สีเขียวคือพร้อมลงทะเบียนแล้ว สีเหลืองคือยังต้องจัดหาอุปกรณ์หรือยังต้องเฝ้าระวัง</p>
-      <p class="hint" id="status-sub"></p>
-    </div>
-  </section>
-
-  <section class="step" data-stage="progress">
-    <div class="card">
-      <p class="eyebrow">เทียบกับปีที่แล้ว</p>
-      <h2 id="prog-head">ปีนี้เดินหน้าไปเท่าไร</h2>
-      <p id="prog-text">กำลังเปรียบเทียบจำนวนห้องที่ลงทะเบียนในแต่ละปี...</p>
-      <p class="hint" id="prog-sub"></p>
+      <p class="eyebrow">ห้องที่ควรจัดการก่อน</p>
+      <h2>เริ่มจากห้องที่คนเปราะบางที่สุดอยู่</h2>
+      <p>ลำดับนี้ไม่ได้เรียงตามขนาดห้องหรือราคา แต่เรียงตาม<strong>ความเปราะบางของคนที่อยู่ในห้องและระยะเวลาที่เขาต้องอยู่</strong> ทารกแรกเกิดมาก่อนเด็กโต ผู้ป่วยวิกฤตมาก่อนผู้ป่วยนอก</p>
+      <p id="people-count" class="hint">กำลังเรียงลำดับพื้นที่ที่ควรทำก่อน...</p>
     </div>
   </section>
 
@@ -386,21 +307,12 @@ body{
     </div>
   </section>
 
-  <section class="step" data-stage="tb">
-    <div class="card">
-      <p class="eyebrow">ข้อยกเว้นที่ต้องพูดถึง</p>
-      <h2>บางห้องห้ามทำเป็นห้องปลอดฝุ่น</h2>
-      <p>ห้องแยกโรคติดเชื้อทางอากาศต้องรักษาความดันลบไว้ ถ้าเปลี่ยนเป็นห้องความดันบวกเพื่อกันฝุ่น เชื้อจะถูกดันออกไปนอกห้อง</p>
-      <p>แผนนี้จึงเว้นห้องกลุ่มนี้ไว้ และให้ทีมควบคุมการติดเชื้อยืนยันก่อนทุกครั้ง</p>
-    </div>
-  </section>
-
   <section class="step" data-stage="methods">
     <div class="card">
       <p class="eyebrow">ทางออก</p>
       <h2>แก้ได้ 4 วิธี ไม่ต้องรื้ออาคาร</h2>
       <p>แต่ละห้องเหมาะกับวิธีไม่เหมือนกัน ห้องแอร์เหมาะกับเครื่องฟอก ห้องพัดลมเหมาะกับการเติมอากาศผ่านแผ่นกรอง ห้องที่งบจำกัดเริ่มจากแผ่นกรองติดแอร์ก่อนได้</p>
-      <p class="hint">ตัวเลขในแต่ละช่องคือจำนวนพื้นที่ที่ระบบเลือกวิธีนั้นให้ ตามสภาพห้องที่สำรวจมา</p>
+      <p class="hint" id="methods-neg"></p>
     </div>
   </section>
 
@@ -418,9 +330,10 @@ body{
   <section class="step" data-stage="budget">
     <div class="card">
       <p class="eyebrow">ตัวเลข</p>
-      <h2>แล้วต้องใช้งบเท่าไร</h2>
+      <h2 id="budget-head">ตีราคาได้แค่ไหนแล้ว</h2>
       <p id="budget-text">งบด้านข้างคำนวณจากวิธีที่เลือกไว้ของแต่ละห้อง คูณด้วยจำนวนห้องย่อย และแยกตามระดับความเร่งด่วน</p>
-      <p class="hint" id="budget-missing"></p>
+      <p id="budget-missing"><strong>แต่ตัวเลขนี้ยังไม่ใช่งบจริง</strong></p>
+      <p class="hint" id="budget-ask"></p>
     </div>
   </section>
 
@@ -429,6 +342,7 @@ body{
       <p class="eyebrow">ตัดสินใจ</p>
       <h2>อนุมัติเป็นขั้นได้ 3 แบบ</h2>
       <p>ถ้างบไม่พอทั้งก้อน การเริ่มจากระดับ 1 ก่อนก็ยังครอบคลุมกลุ่มเปราะบางที่สุดได้ครบ</p>
+      <p class="hint" id="choice-note"></p>
       <div class="actions">
         <a class="btn primary" href="index.html">เปิดตารางข้อมูลทั้งหมด</a>
         <button class="btn" type="button" onclick="window.print()">พิมพ์สรุป 1 หน้า</button>
@@ -463,7 +377,7 @@ body{
   var allRows = [], planRooms = [], settings = P.defaultSettings(), sum = null, pmValue = null;
 
   /* ================= ฝุ่นบน canvas ================= */
-  var DENSITY = { pm: 1, scale: .45, ingress: .95, people: .7, status: .6, progress: .58, levels: .55, tb: .5, methods: .3, cadr: .16, budget: .08, choice: .04 };
+  var DENSITY = { pm: 1, status: .72, people: .6, levels: .5, methods: .3, cadr: .16, budget: .08, choice: .04 };
   var cv = document.getElementById("dust"), ctx = cv.getContext("2d");
   var parts = [], MAX = 0, density = 1, target = 1, dustColor = "226,232,240";
 
@@ -635,32 +549,46 @@ body{
     var stats = P.dashboardStats(allRows);
     sum = P.planSummary(planRooms, settings);
 
-    /* ฉาก people: พื้นที่ระดับ 1 */
-    var lv1 = planRooms.filter(function (r) { return P.roomLevel(r) === 1; });
+    /* ฉาก people: พื้นที่ระดับ 1 เรียงตามความเปราะบาง
+       ruleIndex คือลำดับของกฎใน PLAN_RULES ซึ่งเรียงจากกลุ่มเปราะบางที่สุดลงมา
+       (ทารก/NICU มาก่อนกุมาร มาก่อน ICU ...) จึงใช้เรียงลำดับได้ตรงตามเจตนา */
+    var lv1 = planRooms.filter(function (r) { return P.roomLevel(r) === 1; })
+      .sort(function (a, b) {
+        if (a.ruleIndex !== b.ruleIndex) return a.ruleIndex - b.ruleIndex;
+        return a.name.localeCompare(b.name, "th");
+      });
     var showList = lv1.slice(0, window.innerWidth < 1024 ? 4 : 5);
     document.getElementById("people-list").innerHTML = showList.map(function (r, i) {
       return '<div class="prow" style="animation-delay:' + (i * 0.12) + 's"><b>' +
         P.esc(r.name || "ไม่ระบุชื่อ") + '</b><span>' + P.esc(P.roomReason(r)) + '</span></div>';
     }).join("") || '<div class="prow"><b>ยังไม่มีพื้นที่ระดับ 1</b><span>ตรวจสอบการจัดระดับในหน้าตาราง</span></div>';
     document.getElementById("people-count").textContent =
-      "ระดับเร่งด่วนที่สุดมี " + lv1.length + " พื้นที่" +
-      (lv1.length > showList.length ? " แสดงตัวอย่าง " + showList.length + " พื้นที่" : "");
+      "พื้นที่ระดับเร่งด่วนที่สุดมี " + lv1.length + " แห่ง" +
+      (lv1.length > showList.length ? " แสดง " + showList.length + " อันดับแรก" : "");
 
-    /* ฉาก status: จุดสำรวจทั้งหมด */
+    /* ฉาก status: สำรวจเท่าไร และลงทะเบียนปีล่าสุดไปแล้วเท่าไร */
+    var LY = stats.latestYear, beLY = LY ? "25" + LY : "";
+    var regAreas = LY && stats.reg[LY] ? stats.reg[LY].areas : 0;
+    var regRooms = LY && stats.reg[LY] ? stats.reg[LY].rooms : 0;
+
+    document.getElementById("st-areas").textContent = stats.totalAreas;
+    document.getElementById("st-rooms").textContent = stats.totalRooms;
     document.getElementById("dots-status").innerHTML = allRows.map(function (row, i) {
-      var ok = P.isReadyRow(row);
-      return '<i class="dot ' + (ok ? "ok" : "no") + '" style="animation-delay:' + Math.min(i * 0.012, 1.2) + 's" title="' +
+      var done = LY ? P.registeredYears(row).indexOf(LY) >= 0 : false;
+      return '<i class="dot ' + (done ? "ok" : "off") + '" style="animation-delay:' + Math.min(i * 0.012, 1.2) + 's" title="' +
         P.esc((row["อาคาร"] || "") + " " + (row["ชื่อ/รายละเอียดห้อง"] || "")) + '"></i>';
     }).join("");
-    document.getElementById("lg-ready").textContent = stats.readyAreas + " จุด";
-    document.getElementById("lg-pending").textContent = stats.pendingAreas + " จุด";
+    document.getElementById("lg-reg-label").textContent = "ลงทะเบียนปี " + beLY + " แล้ว";
+    document.getElementById("lg-reg").textContent = regAreas + " จุด";
+    document.getElementById("lg-noreg").textContent = (stats.totalAreas - regAreas) + " จุด";
     document.getElementById("h-status").textContent =
       "สำรวจแล้ว " + stats.totalAreas + " พื้นที่ รวม " + stats.totalRooms + " ห้องย่อย";
+    document.getElementById("status-text").innerHTML =
+      "แต่ละจุดด้านข้างคือหนึ่งพื้นที่ที่สำรวจจริง ปี " + beLY + " ลงทะเบียนเป็นห้องปลอดฝุ่นไปแล้ว <strong>" +
+      regAreas + " พื้นที่ คิดเป็น " + regRooms + " ห้องย่อย</strong>";
     document.getElementById("status-sub").textContent =
-      "ครอบคลุมแล้ว " + stats.readyRooms + " ห้องย่อย ยังต้องจัดหาสำหรับ " + stats.pendingRooms + " ห้องย่อย";
-
-    /* ฉาก progress: เทียบการลงทะเบียนรายปี */
-    renderProgress(stats);
+      "เหลืออีก " + (stats.totalAreas - regAreas) + " พื้นที่ หรือ " + (stats.totalRooms - regRooms) +
+      " ห้องย่อย ที่ยังไม่ได้ลงทะเบียนในปีนี้";
 
     /* ฉาก levels: จุดเดิมแบ่ง 4 ระดับ */
     document.getElementById("lv-grid").innerHTML = [1, 2, 3, 4].map(function (lv) {
@@ -677,11 +605,11 @@ body{
         ? "มี " + positives + " พื้นที่ที่เป็น positive pressure อยู่แล้ว ตัดออกจากแผนใช้งบ เหลือ " + planRooms.length + " พื้นที่ที่ต้องจัดลำดับ"
         : "ทั้ง " + planRooms.length + " พื้นที่เข้าสู่การจัดลำดับ";
 
-    /* ฉาก tb: ห้องความดันลบ */
-    var negs = planRooms.filter(function (r) { return r.pressure === "negative" || /TB/.test(r.name); });
-    document.getElementById("tb-list").innerHTML = negs.length
-      ? negs.slice(0, 4).map(function (r) { return "<li>" + P.esc((r.building || "") + " " + r.name) + "</li>"; }).join("")
-      : "<li>ยังไม่พบห้องที่บันทึกเป็น negative pressure ในฐานข้อมูล</li>";
+    /* ฉาก methods: หมายเหตุห้องความดันลบ */
+    var negCount = planRooms.filter(function (r) { return r.pressure === "negative"; }).length;
+    document.getElementById("methods-neg").textContent = negCount
+      ? "ห้องความดันลบ " + negCount + " พื้นที่ ใช้เครื่องฟอกแบบหมุนเวียนในห้องได้ เพราะไม่เปลี่ยนทิศทางลม แต่ห้ามปิดระบบความดันลบเพื่อกันฝุ่น ให้เปิดตามความจำเป็นทางการแพทย์"
+      : "";
 
     /* ฉาก methods: นับวิธีที่เลือก */
     var order = ["purifier", "pp", "sheet", "other"];
@@ -714,9 +642,31 @@ body{
         '<div class="btrack"><div class="bfill" data-w="' + pct + '" style="background:' + P.PLAN_LEVEL_COLORS[lv] + '"></div></div></div>';
     }).join("");
     document.getElementById("b-total").textContent = P.baht(sum.total);
-    document.getElementById("budget-missing").textContent = sum.missing
-      ? "ยังไม่รวม " + sum.missing + " พื้นที่ที่ยังไม่ได้ระบุขนาดห้องหรือประเมินราคาไม่ได้ ตัวเลขจริงจะสูงกว่านี้"
-      : "คำนวณจากทุกพื้นที่ที่มีข้อมูลขนาดห้องแล้ว";
+
+    /* ความครบถ้วนของข้อมูล: กี่พื้นที่ตีราคาได้แล้ว */
+    var priced = planRooms.length - sum.missing;
+    var pct = planRooms.length ? Math.round((priced / planRooms.length) * 100) : 0;
+    document.getElementById("c-text").textContent = priced + " จาก " + planRooms.length + " พื้นที่ (" + pct + "%)";
+    document.getElementById("c-fill").setAttribute("data-w", pct);
+
+    if (sum.missing) {
+      document.getElementById("budget-head").textContent = "ตีราคาได้แล้ว " + pct + "% ที่เหลือรอขนาดห้อง";
+      document.getElementById("budget-text").innerHTML =
+        "ราคาเครื่องฟอกคิดจากปริมาตรห้อง ห้องที่ยังไม่มีขนาดจึงยังตีราคาไม่ได้ ตอนนี้ตีราคาได้ <strong>" +
+        priced + " จาก " + planRooms.length + " พื้นที่</strong>";
+      document.getElementById("budget-missing").innerHTML =
+        "<strong>ตัวเลข " + P.baht(sum.total) + " จึงยังไม่ใช่งบจริง</strong> เป็นเพียงขั้นต่ำ งบจริงจะสูงกว่านี้";
+      document.getElementById("budget-ask").textContent =
+        "สิ่งที่ต้องการก่อนเสนองบ: ขนาดห้อง (กว้าง × ยาว × สูง) อีก " + sum.missing +
+        " พื้นที่ จากกลุ่มงานช่าง เมื่อกรอกในหน้าแผนปรับปรุงแล้ว ตัวเลขในหน้านี้จะอัปเดตเอง";
+    } else {
+      document.getElementById("budget-head").textContent = "แล้วต้องใช้งบเท่าไร";
+      document.getElementById("budget-missing").innerHTML = "<strong>ตีราคาได้ครบทุกพื้นที่แล้ว</strong>";
+      document.getElementById("budget-ask").textContent =
+        "ตัวเลขเป็นค่าประมาณจากราคาต่อหน่วยในระบบ ก่อนจัดซื้อจริงควรขอใบเสนอราคาเทียบ";
+      document.getElementById("b-disclaimer").textContent = "ค่าประมาณจากราคาต่อหน่วย ยังไม่ใช่ราคาจากใบเสนอราคา";
+      document.querySelector("#stage .total .t").textContent = "งบประมาณรวม (ประมาณ)";
+    }
 
     /* ฉาก choice: 3 ทางเลือก */
     var opts = [
@@ -729,93 +679,38 @@ body{
         o.s + " · " + o.n + " พื้นที่ · " + o.r + ' ห้องย่อย</div></div><div class="p">' + P.baht(o.c) + '</div></div>';
     }).join("");
 
-    /* สรุปสำหรับพิมพ์ */
-    var regHTML = (stats.years || []).map(function (y) {
-      var r = stats.reg[y] || { areas: 0, rooms: 0 };
-      return "<tr><td>ลงทะเบียนห้องปลอดฝุ่น ปี 25" + y + "</td><td>" + r.areas + " พื้นที่ / " + r.rooms +
-        " ห้องย่อย</td><td>-</td></tr>";
-    }).join("") +
-      "<tr><td>ยังไม่เคยลงทะเบียน</td><td>" + stats.regNone + " พื้นที่ / " + stats.regNoneRooms +
-      " ห้องย่อย</td><td>-</td></tr>";
+    /* ฉาก choice: ถ้าข้อมูลยังไม่ครบ บอกว่าตัวเลขเป็นขั้นต่ำ */
+    document.getElementById("choice-note").textContent = sum.missing
+      ? "ตัวเลขทุกทางเลือกเป็นขั้นต่ำ เพราะยังขาดขนาดห้องอีก " + sum.missing + " พื้นที่"
+      : "";
+
+    /* สรุปสำหรับพิมพ์ (เฉพาะปีล่าสุด) */
+    var regHTML = LY
+      ? "<tr><td>ลงทะเบียนห้องปลอดฝุ่นแล้ว ปี " + beLY + "</td><td>" + regAreas + " พื้นที่ / " + regRooms +
+        " ห้องย่อย</td><td>-</td></tr>" +
+        "<tr><td>ยังไม่ได้ลงทะเบียน ปี " + beLY + "</td><td>" + (stats.totalAreas - regAreas) + " พื้นที่ / " +
+        (stats.totalRooms - regRooms) + " ห้องย่อย</td><td>-</td></tr>"
+      : "";
+    var missingHTML = sum.missing
+      ? "<tr><td>ยังไม่มีขนาดห้อง (รอกลุ่มงานช่าง)</td><td>" + sum.missing + " พื้นที่</td><td>ยังตีราคาไม่ได้</td></tr>"
+      : "";
 
     var rowsHTML = "<tr><th>รายการ</th><th>จำนวน</th><th>งบประมาณ (ประมาณ)</th></tr>" + regHTML +
       [1, 2, 3, 4].map(function (lv) {
         return "<tr><td>" + P.PLAN_LEVEL_NAMES[lv] + "</td><td>" + sum.cnt[lv] + " พื้นที่ / " + sum.subs[lv] +
           " ห้องย่อย</td><td>" + P.baht(sum.sum[lv]) + "</td></tr>";
-      }).join("") +
-      "<tr><th>รวมทั้งหมด</th><th>" + planRooms.length + " พื้นที่</th><th>" + P.baht(sum.total) + "</th></tr>";
+      }).join("") + missingHTML +
+      "<tr><th>" + (sum.missing ? "รวมเท่าที่ตีราคาได้ (ขั้นต่ำ)" : "รวมทั้งหมด") + "</th><th>" +
+      planRooms.length + " พื้นที่</th><th>" + P.baht(sum.total) + "</th></tr>";
     document.getElementById("pr-table").innerHTML = rowsHTML;
     document.getElementById("pr-date").textContent =
-      "สำรวจ " + stats.totalAreas + " พื้นที่ รวม " + stats.totalRooms + " ห้องย่อย · พร้อมลงทะเบียน " +
-      stats.readyAreas + " พื้นที่ · รอจัดหา " + stats.pendingAreas + " พื้นที่" +
+      "สำรวจ " + stats.totalAreas + " พื้นที่ รวม " + stats.totalRooms + " ห้องย่อย" +
+      (LY ? " · ลงทะเบียนปี " + beLY + " แล้ว " + regAreas + " พื้นที่" : "") +
       (pmValue != null ? " · ค่าฝุ่นขณะจัดทำ " + pmValue + " มคก./ลบ.ม." : "") +
       " · พิมพ์เมื่อ " + new Date().toLocaleString("th-TH");
 
     document.getElementById("loader").classList.add("hide");
     initScroll();
-  }
-
-  /* ---------- ฉากความคืบหน้ารายปี ---------- */
-  function renderProgress(stats) {
-    var be = function (y) { return "25" + y; };
-    var years = stats.years || [], latest = stats.latestYear, prev = stats.prevYear;
-
-    if (!years.length) {
-      document.getElementById("prog-head").textContent = "ยังไม่มีข้อมูลการลงทะเบียนรายปี";
-      document.getElementById("prog-text").textContent =
-        "ชีตยังไม่มีคอลัมน์ที่ระบุปีที่ลงทะเบียน เมื่อเพิ่มคอลัมน์แล้วฉากนี้จะแสดงผลเอง";
-      document.getElementById("prog-sub").textContent = "";
-      return;
-    }
-
-    document.getElementById("prog-rows").innerHTML = years.map(function (y) {
-      var r = stats.reg[y] || { areas: 0, rooms: 0 };
-      var dots = "";
-      for (var i = 0; i < r.areas; i++) dots += '<i style="animation-delay:' + (i * 0.035) + 's"></i>';
-      return '<div class="prog-row' + (y === latest ? " latest" : "") + '"><span class="py">ปี ' + be(y) +
-        '</span><div class="pdots">' + dots + '</div><span class="pn">' + r.areas + ' จุด</span></div>';
-    }).join("");
-
-    var chips = [];
-    if (prev) {
-      chips.push('<span class="up">เพิ่มใหม่ปีนี้ ' + stats.newLatest + ' จุด</span>');
-      if (stats.lapsed) chips.push('<span class="down">ยังไม่ได้ลงต่อ ' + stats.lapsed + ' จุด</span>');
-    }
-    document.getElementById("prog-chips").innerHTML = chips.join("");
-
-    /* พื้นที่ที่เคยลงปีก่อนแต่ปีนี้ยังไม่ได้ลง พร้อมบอกว่ากี่จุดเป็นระดับ 1 */
-    var lapsedRows = allRows.filter(function (row) {
-      var ys = P.registeredYears(row);
-      return prev && ys.indexOf(prev) >= 0 && ys.indexOf(latest) < 0;
-    });
-    var levelOf = {};
-    planRooms.forEach(function (r) { levelOf[r.key] = P.roomLevel(r); });
-    var lapsedUrgent = 0;
-    var listHTML = lapsedRows.slice(0, 5).map(function (row) {
-      var key = (row["อาคาร"] || "-").trim() + "|" + (row["ชื่อ/รายละเอียดห้อง"] || "").trim();
-      var lv = levelOf[key];
-      if (lv === 1) lapsedUrgent++;
-      return P.esc((row["ชื่อ/รายละเอียดห้อง"] || "").trim()) + (lv ? " · ระดับ " + lv : "");
-    }).join("<br>");
-    document.getElementById("prog-lapsed").innerHTML = lapsedRows.length
-      ? "ยังไม่ได้ลงทะเบียนปี " + be(latest) + "<br>" + listHTML +
-        (lapsedRows.length > 5 ? "<br>และอีก " + (lapsedRows.length - 5) + " จุด" : "")
-      : "";
-
-    var L = stats.reg[latest] || { areas: 0, rooms: 0 };
-    var Pv = prev ? (stats.reg[prev] || { areas: 0, rooms: 0 }) : null;
-    document.getElementById("prog-head").textContent =
-      Pv ? (L.areas >= Pv.areas ? "ปีนี้ลงทะเบียนได้มากกว่าปีที่แล้ว" : "ปีนี้ลงทะเบียนได้น้อยกว่าปีที่แล้ว")
-         : "ปีนี้ลงทะเบียนได้ " + L.areas + " จุด";
-    document.getElementById("prog-text").innerHTML =
-      Pv
-        ? "ปี " + be(prev) + " ลงทะเบียนไว้ <strong>" + Pv.areas + " จุด</strong> ปี " + be(latest) +
-          " เพิ่มเป็น <strong>" + L.areas + " จุด</strong> โดยมีของใหม่ " + stats.newLatest +
-          " จุด แต่ยังมีพื้นที่ที่เคยลงไว้แล้วปีนี้ยังไม่ได้ลงอีก " + stats.lapsed + " จุด"
-        : "ปีนี้ลงทะเบียนไว้ <strong>" + L.areas + " จุด</strong> จากทั้งหมด " + stats.totalAreas + " พื้นที่";
-    document.getElementById("prog-sub").textContent =
-      (lapsedUrgent ? "ในกลุ่มที่ยังไม่ได้ลงต่อ มี " + lapsedUrgent + " จุดเป็นพื้นที่ระดับ 1 ซึ่งเป็นกลุ่มเปราะบางที่สุด · " : "") +
-      "ยังไม่เคยลงทะเบียนเลย " + stats.regNone + " จุด คิดเป็น " + stats.regNoneRooms + " ห้องย่อย";
   }
 
   function cadr(area) {
@@ -831,7 +726,7 @@ body{
   }
 
   function animateBars() {
-    document.querySelectorAll(".bfill").forEach(function (el, i) {
+    document.querySelectorAll(".cfill, .bfill").forEach(function (el, i) {
       var w = el.getAttribute("data-w") + "%";
       if (reduced) { el.style.width = w; return; }
       setTimeout(function () { el.style.width = w; }, 120 * i);
