@@ -121,7 +121,11 @@ body{
 .lv-col .dot.nosize.l2{box-shadow:inset 0 0 0 2px var(--lv2)}
 .lv-col .dot.nosize.l3{box-shadow:inset 0 0 0 2px var(--lv3)}
 .lv-col .dot.nosize.l4{box-shadow:inset 0 0 0 2px var(--lv4)}
-.lv-col .dot.hl{outline:2px solid #fff;outline-offset:2px}
+.lv-col .dot.hl,#dots-status .dot.hl{outline:2px solid #fff;outline-offset:2px}
+#dots-status{gap:9px 10px;max-width:470px}
+#dots-status .grp{display:inline-flex;gap:3px}
+#dots-status .dot{width:11px;height:11px;cursor:pointer}
+.layer.on #dots-status .dot{pointer-events:auto}
 .lv-legend{grid-column:1/-1;display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:.76rem;color:var(--ink-dim)}
 .lv-legend span{display:inline-flex;align-items:center;gap:6px}
 .lv-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -504,14 +508,29 @@ body{
 
     document.getElementById("st-areas").textContent = stats.totalAreas;
     document.getElementById("st-rooms").textContent = stats.totalRooms;
-    document.getElementById("dots-status").innerHTML = allRows.map(function (row, i) {
+    /* 1 จุด = 1 ห้อง ห้องของพื้นที่เดียวกันวางติดกันเป็นกลุ่ม
+       เรียงพื้นที่ที่ลงทะเบียนแล้วขึ้นก่อน */
+    statusRows = allRows.slice().sort(function (a, b) {
+      var A = LY && P.registeredYears(a).indexOf(LY) >= 0 ? 0 : 1;
+      var B = LY && P.registeredYears(b).indexOf(LY) >= 0 ? 0 : 1;
+      return A - B;
+    });
+    var n = 0;
+    document.getElementById("dots-status").innerHTML = statusRows.map(function (row, gi) {
       var done = LY ? P.registeredYears(row).indexOf(LY) >= 0 : false;
-      return '<i class="dot ' + (done ? "ok" : "off") + '" style="animation-delay:' + Math.min(i * 0.012, 1.2) + 's" title="' +
-        P.esc((row["อาคาร"] || "") + " " + (row["ชื่อ/รายละเอียดห้อง"] || "")) + '"></i>';
+      var cnt = P.subRooms(row), h = "";
+      for (var k = 0; k < cnt; k++) {
+        h += '<i class="dot ' + (done ? "ok" : "off") + '" data-s="' + gi + '" style="animation-delay:' +
+          Math.min((n++) * 0.008, 1.2) + 's"></i>';
+      }
+      return '<span class="grp" tabindex="0" data-s="' + gi + '" aria-label="' +
+        P.esc(row["ชื่อ/รายละเอียดห้อง"] || "") + '">' + h + '</span>';
     }).join("");
     document.getElementById("lg-reg-label").textContent = "ลงทะเบียนปี " + beLY + " แล้ว";
-    document.getElementById("lg-reg").textContent = regAreas + " จุด";
-    document.getElementById("lg-noreg").textContent = (stats.totalAreas - regAreas) + " จุด";
+    document.getElementById("lg-reg").textContent = regRooms + " ห้อง (" + regAreas + " จุด)";
+    document.getElementById("lg-noreg").textContent =
+      (stats.totalRooms - regRooms) + " ห้อง (" + (stats.totalAreas - regAreas) + " จุด)";
+    initTooltip();
     document.getElementById("h-status").textContent =
       "สำรวจแล้ว " + stats.totalAreas + " พื้นที่ รวม " + stats.totalRooms + " ห้องย่อย";
     document.getElementById("status-text").innerHTML =
@@ -655,7 +674,7 @@ body{
   }
 
   /* ---------- tooltip ของจุดในฉากจัดลำดับ ---------- */
-  var lvRooms = [], tipBound = false;
+  var lvRooms = [], statusRows = [], tipBound = false;
 
   function tipHTML(r) {
     var c = P.calcPlan(r, settings), d = r.saved || {}, size;
@@ -675,17 +694,43 @@ body{
       size + "<br>วิธี: " + P.esc(P.PLAN_METHOD_NAMES[c.chosen] || "-") + " · " + cost;
   }
 
+  function statusTipHTML(row) {
+    var LY = (P.allRegYears(allRows).slice(-1)[0]) || "";
+    var done = LY && P.registeredYears(row).indexOf(LY) >= 0;
+    var cnt = P.subRooms(row);
+    var pur = String(row["จำนวนเครื่องฟอกอากาศต่อห้อง"] || "").trim();
+    var equip = /pressure/i.test(pur) ? pur : ((parseInt(pur, 10) || 0) > 0 ? "เครื่องฟอก " + parseInt(pur, 10) + " เครื่อง/ห้อง" : "ยังไม่มีเครื่องฟอก");
+    return "<b>" + P.esc((row["ชื่อ/รายละเอียดห้อง"] || "").trim() || "ไม่ระบุชื่อ") + "</b>" +
+      '<div class="bd">' + P.esc((row["อาคาร"] || "-").trim()) + " · " + cnt + " ห้อง</div>" +
+      (done ? '<span class="ok">ลงทะเบียนปี 25' + LY + ' แล้ว</span>' : '<span class="miss">ยังไม่ได้ลงทะเบียนปี 25' + LY + "</span>") +
+      "<br>" + P.esc(equip);
+  }
+
   function initTooltip() {
     if (tipBound) return;
     tipBound = true;
     var tip = document.getElementById("tip"), active = null;
 
+    function clearHl() {
+      document.querySelectorAll(".dot.hl").forEach(function (x) { x.classList.remove("hl"); });
+    }
     function show(el) {
-      var r = lvRooms[+el.getAttribute("data-i")];
-      if (!r) return;
-      if (active) active.classList.remove("hl");
-      active = el; el.classList.add("hl");
-      tip.innerHTML = tipHTML(r);
+      var html;
+      if (el.hasAttribute("data-i")) {
+        var r = lvRooms[+el.getAttribute("data-i")];
+        if (!r) return;
+        html = tipHTML(r);
+        clearHl(); el.classList.add("hl");
+      } else {
+        var gi = el.getAttribute("data-s"), row = statusRows[+gi];
+        if (!row) return;
+        html = statusTipHTML(row);
+        clearHl();
+        document.querySelectorAll('#dots-status .dot[data-s="' + gi + '"]').forEach(function (x) { x.classList.add("hl"); });
+        if (el.classList.contains("grp")) el = el.querySelector(".dot") || el;
+      }
+      active = el;
+      tip.innerHTML = html;
       tip.classList.add("show");
       var b = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
       var x = Math.min(Math.max(8, b.left + b.width / 2 - tw / 2), window.innerWidth - tw - 8);
@@ -695,9 +740,9 @@ body{
     }
     function hide() {
       tip.classList.remove("show");
-      if (active) { active.classList.remove("hl"); active = null; }
+      clearHl(); active = null;
     }
-    function dotOf(e) { return e.target.closest ? e.target.closest(".lv-col .dot") : null; }
+    function dotOf(e) { return e.target.closest ? e.target.closest(".lv-col .dot, #dots-status .dot, #dots-status .grp") : null; }
 
     /* เมาส์: ชี้เพื่อดู (ไม่รับ hover ปลอมที่มือถือส่งมาตอนแตะ) */
     document.addEventListener("pointerover", function (e) { if (e.pointerType !== "mouse") return; var d = dotOf(e); if (d) show(d); });
