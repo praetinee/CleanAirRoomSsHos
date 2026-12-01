@@ -1,13 +1,728 @@
-/* =========================================================================
-   plan-core.js  —  ตรรกะกลางของระบบห้องปลอดฝุ่น
-   ใช้ร่วมกันระหว่าง index.html (แดชบอร์ด) และ story.html (หน้าเล่าเรื่อง)
-   แก้สูตรหรือกฎที่ไฟล์นี้ที่เดียว ตัวเลขทั้งสองหน้าจะตรงกันเสมอ
-   ========================================================================= */
-(function (root) {
-    "use strict";
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบรายงานความพร้อมห้องปลอดฝุ่น - โรงพยาบาล</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="plan-core.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600&display=swap');
+        
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #475569;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --success-color: #065f46;
+            --success-bg: #d1fae5;
+            --warning-color: #991b1b;
+            --warning-bg: #fee2e2;
+            --danger-bg: #ef4444;
+            --info-bg: #f1f5f9;
+        }
 
-    /* ---------- ค่าตั้งต้นของการคำนวณ (แก้ได้จากหน้าแดชบอร์ด) ---------- */
-    var PLAN_SETTING_FIELDS = [
+        body { font-family: 'Chakra Petch', sans-serif; background-color: var(--bg-color); color: #1e293b; margin: 0; padding: 30px; }
+        .container { max-width: 1200px; margin: auto; }
+        
+        header { margin-bottom: 30px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 15px; }
+        .header-title h1 { font-size: 1.5rem; color: var(--primary-color); margin: 0 0 5px 0; }
+        .header-title p.subtitle { color: var(--secondary-color); margin: 0; font-size: 0.95rem; }
+
+        .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 15px; }
+        
+        /* ปุ่ม Workspace */
+        .btn-workspace {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            color: #334155;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .btn-workspace:hover {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .btn-workspace svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .pm25-widget { background: var(--card-bg); padding: 12px 20px; border-radius: 6px; border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.05); text-align: right; border-left: 4px solid #cbd5e1; transition: all 0.3s; min-width: 200px; }
+        .pm25-level-1 { border-left-color: #3b82f6; } .pm25-level-1 .pm25-val { color: #3b82f6; }
+        .pm25-level-2 { border-left-color: #22c55e; } .pm25-level-2 .pm25-val { color: #22c55e; }
+        .pm25-level-3 { border-left-color: #eab308; } .pm25-level-3 .pm25-val { color: #eab308; }
+        .pm25-level-4 { border-left-color: #f97316; } .pm25-level-4 .pm25-val { color: #f97316; }
+        .pm25-level-5 { border-left-color: #ef4444; } .pm25-level-5 .pm25-val { color: #ef4444; }
+        .pm25-error { border-left-color: #94a3b8; } .pm25-error .pm25-val { color: #ef4444; font-size: 1rem !important; }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .kpi-card { background: var(--card-bg); padding: 20px; border-radius: 6px; border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .kpi-card h3 { margin: 0 0 10px 0; font-size: 0.95rem; color: var(--secondary-color); font-weight: 500; }
+        .kpi-card .value { font-size: 1.8rem; font-weight: 600; margin: 0; display: flex; align-items: baseline; gap: 8px; }
+        .kpi-card .unit { font-size: 1rem; font-weight: 400; color: var(--secondary-color); }
+        .kpi-card .sub-value { font-size: 0.9rem; color: var(--secondary-color); margin-top: 5px; font-weight: 400; padding-top: 5px; border-top: 1px dashed var(--border-color); }
+
+        .control-panel { background: var(--card-bg); padding: 15px 20px; border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .filter-group button { background: #fff; border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 4px; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-size: 0.9rem; margin-right: 8px; transition: all 0.2s; }
+        .filter-group button.active, .filter-group button:hover { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+        .search-box { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 4px; font-family: 'Chakra Petch', sans-serif; font-size: 0.9rem; min-width: 250px; }
+
+        /* แถบสลับมุมมอง แยกจากตัวกรองแถว */
+        .view-tabs { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; border-bottom: 2px solid var(--border-color); margin-bottom: 22px; }
+        .view-tabs button { background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 11px 18px; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-size: 0.98rem; color: var(--secondary-color); transition: all 0.2s; }
+        .view-tabs button:hover { color: var(--primary-color); }
+        .view-tabs button.active { color: var(--primary-color); border-bottom-color: var(--primary-color); font-weight: 600; }
+
+        /* แท็บที่พาไปหน้า Scrollytelling (เป็นลิงก์ ไม่ใช่การสลับมุมมองในหน้าเดียวกัน) */
+        .view-tabs a.tab-story { display: inline-flex; align-items: center; gap: 7px; border-bottom: 3px solid transparent; margin-bottom: -2px; padding: 11px 18px; font-family: 'Chakra Petch', sans-serif; font-size: 0.98rem; color: #0f766e; text-decoration: none; white-space: nowrap; transition: all 0.2s; }
+        .view-tabs a.tab-story:hover { color: #115e59; border-bottom-color: #5eead4; }
+        .view-tabs a.tab-story svg { width: 13px; height: 13px; fill: currentColor; }
+
+        /* ตัวกรองแถวในตาราง */
+        .filter-group .chip { background: #fff; border: 1px solid var(--border-color); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-family: 'Chakra Petch', sans-serif; font-size: 0.88rem; margin-right: 7px; transition: all 0.2s; color: #334155; }
+        .filter-group .chip:hover { border-color: #94a3b8; }
+        .filter-group .chip.active { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+
+        /* แผงสรุปสองมุม: การลงทะเบียน และ ความพร้อมด้านอุปกรณ์ */
+        .summary-panel { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 6px; padding: 18px 22px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .sp-block + .sp-block { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border-color); }
+        .sp-title { font-size: 0.92rem; font-weight: 600; color: #334155; margin: 0 0 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .sp-title span { font-weight: 400; font-size: 0.82rem; color: var(--secondary-color); }
+        .sp-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 0.86rem; }
+        .sp-row .lbl { width: 90px; color: var(--secondary-color); flex-shrink: 0; }
+        .sp-row .track { flex: 1; height: 14px; background: #f1f5f9; border-radius: 999px; overflow: hidden; display: flex; }
+        .sp-row .fill { height: 100%; transition: width 0.6s ease; }
+        .sp-row .num { width: 156px; text-align: right; flex-shrink: 0; color: #334155; }
+        @media (max-width: 680px) {
+            .sp-row { flex-wrap: wrap; gap: 6px 10px; }
+            .sp-row .lbl { width: auto; }
+            .sp-row .num { width: auto; margin-left: auto; text-align: right; }
+            .sp-row .track { order: 3; flex-basis: 100%; }
+            .view-tabs button { padding: 10px 12px; font-size: 0.92rem; }
+        }
+        .sp-chips { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .sp-chip { font-size: 0.8rem; padding: 4px 11px; border-radius: 999px; border: 1px solid; }
+        .sp-chip.up { color: #065f46; background: #d1fae5; border-color: #6ee7b7; }
+        .sp-chip.down { color: #92400e; background: #fef3c7; border-color: #fcd34d; }
+        .sp-note { margin: 10px 0 0; font-size: 0.82rem; color: var(--secondary-color); line-height: 1.7; }
+        .sp-note b { color: #92400e; font-weight: 500; }
+
+        /* ป้ายปีที่ลงทะเบียน */
+        .reg-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; margin-right: 4px; white-space: nowrap; }
+        .reg-badge.y-old { background: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; }
+        .reg-badge.y-new { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+        .reg-none { font-size: 0.78rem; color: #94a3b8; }
+        .reg-lapsed { display: block; font-size: 0.72rem; color: #b45309; margin-top: 3px; }
+
+        .table-container { background: var(--card-bg); border-radius: 6px; border: 1px solid var(--border-color); overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+        th, td { padding: 12px 16px; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+        th { background-color: var(--info-bg); color: var(--secondary-color); font-weight: 600; white-space: nowrap; }
+        tr:last-child td { border-bottom: none; }
+        
+        .note-text { color: var(--secondary-color); font-size: 0.85rem; }
+        .sub-room-badge { display: inline-block; background-color: var(--info-bg); color: var(--secondary-color); padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; margin-top: 4px; border: 1px solid #cbd5e1; }
+        .history-badge { font-size: 0.75rem; background: #fef08a; color: #854d0e; padding: 2px 6px; border-radius: 4px; border: 1px solid #fde047; margin-left: 8px; white-space: nowrap; display: inline-block; }
+
+        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; font-weight: 500; }
+        .status-ready { background-color: var(--success-bg); color: var(--success-color); }
+        .status-pending { background-color: var(--warning-bg); color: var(--warning-color); }
+        .status-danger { background-color: var(--danger-bg); color: #fff; }
+
+        /* --- เพิ่ม CSS ส่วนแบบประเมินห้องปลอดฝุ่น --- */
+        .assessment-section { margin-top: 30px; margin-bottom: 20px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 2px 4px rgba(0,0,0,0.05); overflow: hidden; }
+        .assessment-header { background-color: var(--primary-color); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .assessment-header h2 { margin: 0; font-size: 1.1rem; color: white; }
+        .assessment-body { padding: 20px; display: grid; gap: 12px; }
+        .checklist-item { display: flex; align-items: flex-start; gap: 15px; padding: 15px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; transition: all 0.2s ease; }
+        .checklist-item:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        .checklist-item input[type="checkbox"] { margin-top: 2px; width: 20px; height: 20px; accent-color: var(--primary-color); cursor: pointer; flex-shrink: 0; }
+        .checklist-text { font-size: 0.95rem; color: #334155; line-height: 1.5; }
+        .checklist-text strong { color: var(--primary-color); margin-right: 5px; }
+        .critical-note { color: var(--danger-bg); font-size: 0.85rem; font-weight: 600; display: block; margin-top: 6px; }
+        /* --- จบ CSS ส่วนแบบประเมิน --- */
+
+        /* --- CSS ส่วนแผนปรับปรุงและงบ --- */
+        .plan-section { display: none; }
+        .plan-banner { padding: 10px 16px; border-radius: 6px; font-size: 0.9rem; margin-bottom: 15px; border: 1px solid #fde047; background: #fefce8; color: #854d0e; }
+        .plan-banner.ok { border-color: #a7f3d0; background: #ecfdf5; color: #065f46; }
+        .plan-settings { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px 20px; margin-bottom: 20px; }
+        .plan-settings summary { cursor: pointer; font-weight: 600; color: var(--primary-color); }
+        .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 15px 0; }
+        .settings-grid label, .dim-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--secondary-color); }
+        .plan-section input, .plan-section select { font-family: 'Chakra Petch', sans-serif; font-size: 0.9rem; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
+        .plan-btn { font-family: 'Chakra Petch', sans-serif; font-size: 0.9rem; padding: 7px 16px; border-radius: 4px; border: 1px solid var(--primary-color); background: var(--primary-color); color: #fff; cursor: pointer; }
+        .plan-btn:disabled { opacity: 0.6; cursor: wait; }
+        .save-msg { font-size: 0.8rem; margin-left: 10px; color: var(--secondary-color); }
+        .level-header { margin: 25px 0 10px; padding: 10px 16px; border-radius: 6px; color: #fff; font-weight: 600; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .level-1 { background: #b91c1c; } .level-2 { background: #c2410c; } .level-3 { background: #a16207; } .level-4 { background: #475569; }
+        .plan-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 6px; padding: 16px 20px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .plan-card-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+        .plan-card-head h4 { margin: 0; font-size: 1rem; color: #1e293b; }
+        .plan-card-head .bld { font-size: 0.8rem; color: var(--secondary-color); }
+        .state-tag { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; background: var(--info-bg); border: 1px solid #cbd5e1; color: var(--secondary-color); margin: 6px 4px 0 0; }
+        .state-tag.bad { background: var(--warning-bg); border-color: #fecaca; color: var(--warning-color); }
+        .state-tag.good { background: var(--success-bg); border-color: #a7f3d0; color: var(--success-color); }
+        .dim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin: 12px 0; }
+        .dim-grid .wide { grid-column: span 2; }
+        .plan-result table { font-size: 0.85rem; margin-top: 8px; }
+        .plan-result th, .plan-result td { padding: 7px 10px; }
+        .plan-result tr.chosen td { background: #eff6ff; font-weight: 500; }
+        .plan-warn { color: var(--warning-color); font-size: 0.8rem; display: block; }
+        .plan-hint { color: var(--secondary-color); font-size: 0.8rem; display: block; }
+        /* --- จบ CSS ส่วนแผนปรับปรุงและงบ --- */
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-title">
+            <h1>รายงานข้อมูลความพร้อมห้องปลอดฝุ่น ประจำปี 2569</h1>
+            <p class="subtitle">ระบบสารสนเทศเพื่อการเตรียมความพร้อมและบันทึกข้อมูลกรมอนามัย (รวมการคำนวณห้องย่อย)</p>
+        </div>
+        
+        <div class="header-right">
+            <!-- ปุ่ม Workspace เพิ่มตามภาพที่แนบ -->
+            <a href="https://praetinee.github.io/JanWorkspace/" class="btn-workspace">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                Workspace
+            </a>
+
+            <div id="pm25-widget" class="pm25-widget">
+                <div style="font-size: 0.85rem; color: var(--secondary-color);">ค่าฝุ่น PM2.5 สันทราย (CCDC)</div>
+                <div style="font-size: 1.8rem; font-weight: 600; line-height: 1.2;" class="pm25-val" id="pm25-display">กำลังโหลด...</div>
+                <div id="pm25-time" style="font-size: 0.75rem; color: var(--secondary-color); margin-top: 2px;">-</div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="view-tabs">
+        <button class="active" onclick="switchView('table', this)">ภาพรวมและตาราง</button>
+        <button onclick="switchView('assessment', this)">15 ข้อการประเมิน</button>
+        <a class="tab-story" href="story.html" title="หน้าเล่าเรื่องจากข้อมูลชุดเดียวกัน ใช้เวลาประมาณ 2 นาที">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+            Scrollytelling
+        </a>
+        <button onclick="switchView('plan', this)">แผนปรับปรุงและงบ</button>
+    </nav>
+
+    <div id="view-table">
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <h3>พื้นที่สำรวจทั้งหมด</h3>
+                <div class="value" style="color: var(--primary-color);"><span id="kpi-total-areas">-</span> <span class="unit">จุด</span></div>
+                <div class="sub-value" id="kpi-total-rooms">รวมทั้งหมด - ห้องย่อย</div>
+            </div>
+            <div class="kpi-card">
+                <h3 id="kpi-latest-title">ลงทะเบียนแล้วปีล่าสุด</h3>
+                <div class="value" style="color: var(--success-color);"><span id="kpi-latest-areas">-</span> <span class="unit">จุด</span></div>
+                <div class="sub-value" id="kpi-latest-sub">-</div>
+            </div>
+            <div class="kpi-card">
+                <h3 id="kpi-prev-title">ลงทะเบียนปีก่อน</h3>
+                <div class="value" style="color: #334155;"><span id="kpi-prev-areas">-</span> <span class="unit">จุด</span></div>
+                <div class="sub-value" id="kpi-prev-sub">-</div>
+            </div>
+            <div class="kpi-card">
+                <h3>ยังไม่เคยลงทะเบียน</h3>
+                <div class="value" style="color: var(--warning-color);"><span id="kpi-none-areas">-</span> <span class="unit">จุด</span></div>
+                <div class="sub-value" id="kpi-none-sub">-</div>
+            </div>
+        </div>
+
+        <div class="summary-panel">
+            <div class="sp-block">
+                <h4 class="sp-title">ความคืบหน้าการลงทะเบียนห้องปลอดฝุ่น <span id="sp-reg-caption">-</span></h4>
+                <div id="sp-reg-rows"></div>
+                <div class="sp-chips" id="sp-reg-chips"></div>
+                <p class="sp-note" id="sp-reg-note"></p>
+            </div>
+            <div class="sp-block">
+                <h4 class="sp-title">ความพร้อมด้านอุปกรณ์ <span>ประเมินจากเครื่องฟอก/ระบบความดันที่สำรวจพบ ไม่ใช่สถานะการลงทะเบียน</span></h4>
+                <div class="sp-row">
+                    <span class="lbl">ทุกพื้นที่</span>
+                    <div class="track">
+                        <div class="fill" id="sp-eq-ready" style="background:#10b981;width:0"></div>
+                        <div class="fill" id="sp-eq-pending" style="background:#f59e0b;width:0"></div>
+                    </div>
+                    <span class="num" id="sp-eq-num">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="control-panel">
+            <div class="filter-group">
+                <span style="font-size: 0.9rem; color: var(--secondary-color); margin-right: 10px;">ตัวกรอง:</span>
+                <button class="chip active" onclick="filterTable('all', this)">ทั้งหมด</button>
+                <button class="chip" id="chip-reg-latest" onclick="filterTable('reg-latest', this)">ลงทะเบียนปีล่าสุด</button>
+                <button class="chip" id="chip-reg-none" onclick="filterTable('reg-missing', this)">ยังไม่ได้ลงปีล่าสุด</button>
+                <button class="chip" onclick="filterTable('ready', this)">พร้อมด้านอุปกรณ์</button>
+                <button class="chip" onclick="filterTable('pending', this)">รอจัดหา / เฝ้าระวัง</button>
+            </div>
+            <div>
+                <input type="text" id="searchInput" class="search-box" placeholder="ค้นหาชื่อห้อง, อาคาร..." onkeyup="searchTable()">
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>อาคาร</th>
+                        <th>ชื่อ / รายละเอียดพื้นที่</th>
+                        <th>ระบบปรับอากาศ</th>
+                        <th>เครื่องฟอกฯ</th>
+                        <th>หมายเหตุ</th>
+                        <th>การลงทะเบียน</th>
+                        <th>ความพร้อมด้านอุปกรณ์</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <tr><td colspan="7" style="text-align: center;">กำลังโหลดข้อมูลจาก Google Sheets...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- --- เริ่มส่วนแบบประเมินห้องปลอดฝุ่น กรมอนามัย --- -->
+    <div class="assessment-section" style="display: none;">
+        <div class="assessment-header">
+            <h2>รายการประเมินห้องปลอดฝุ่น (กรมอนามัย)</h2>
+            <span style="font-size: 0.9rem; opacity: 0.9;">จำนวน 15 ข้อ</span>
+        </div>
+        <div class="assessment-body">
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 1:</strong> มีการกำหนดนโยบาย และแนวทางการจัดทำห้องปลอดฝุ่นหรือการลด ฝุ่นละอองในอาคาร หรือการจัด 5 ส. ในอาคาร</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 2:</strong> มีการมอบหมายเจ้าหน้าที่หรือบุคลากรผ่านการอบรม/มีความรู้ในการดูแลห้องปลอดฝุ่นอย่างชัดเจน</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 3:</strong> มีมาตรการเพื่อดูแลสุขภาพภายในบริเวณห้องปลอดฝุ่น (สื่อสารแจ้งเตือน ประชาสัมพันธ์ สวมหน้ากากอนามัย)</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 4:</strong> มีมาตรการสร้างการมีส่วนร่วมของชุมชน เพื่อลดฝุ่นละอองและป้องกันผลกระทบต่อสุขภาพ</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 5:</strong> ห้องมีความสะอาด ไม่มีวัสดุอุปกรณ์ที่เป็นแหล่งสะสมฝุ่นละอองภายในห้อง</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 6:</strong> ภายในห้องไม่มีแหล่งก่อมลพิษ เช่น จุดเทียน จุดธูป สูบบุหรี่</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 7:</strong> มีการปิดประตู หน้าต่าง หรือใช้วัสดุปิดช่องหรือรูต่าง ๆ เพื่อไม่ให้อากาศภายนอกเข้าภายในอาคาร</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 8:</strong> มีมาตรการที่ลดการก่อให้เกิดฝุ่นโดยรอบ เช่น กำหนดจุดจอดรถหรือการรับ-ส่งให้ห่างจากห้องปลอดฝุ่น งดกิจกรรมการเผาหรือกิจกรรมที่ก่อให้เกิดฝุ่น ดูแลถนนไม่ให้เกิดฝุ่นละออง เป็นต้น</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 9:</strong> มีการใช้อุปกรณ์เพื่อลดปริมาณฝุ่นภายในห้อง เช่น เครื่องฟอกอากาศ หรือเครื่องเติมอากาศและกรองอากาศ โดยเลือกขนาดที่เหมาะสมกับขนาดห้อง และมีการควบคุมอุณหภูมิห้อง ให้มีค่าไม่เกิน 30 องศาเซลเซียส
+                <span class="critical-note">* หากตอบ ไม่ใช่ = ไม่ผ่านเกณฑ์</span></span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 10:</strong> มีการระบายอากาศในช่วงเวลาที่มีฝุ่นน้อยเพื่อลดการสะสมของ CO2 เช่น เปิดพัดลมหรือเครื่องปรับอากาศเพื่อหมุนเวียนอากาศภายในห้องหรือเปิดหน้าต่างและประตู เพื่อให้มีการระบายอากาศในห้อง</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 11:</strong> ทำความสะอาดพื้น วัสดุ เฟอร์นิเจอร์ ชั้นวาง ฯลฯ เป็นประจำทุกวัน</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 12:</strong> ห้ามสูบบุหรี่ภายในอาคารและภายนอกบริเวณห้อง</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 13:</strong> มีการจัดพื้นที่สีเขียว buffer zone หรือปลูกต้นไม้เพื่อดักฝุ่น</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 14:</strong> ระดับค่าฝุ่นภายในห้อง น้อยกว่า 37.5 ไมโครกรัมต่อลูกบาศก์เมตร หรือ กรณีถ้าฝุ่นในบรรยากาศสูงกว่า 75.0 มคก./ลบ.ม.ขึ้นไป ระดับค่าฝุ่น PM2.5 ในห้องลดลง 50% (I/O = 0.5)</span>
+            </label>
+            <label class="checklist-item">
+                <input type="checkbox">
+                <span class="checklist-text"><strong>ข้อ 15:</strong> ระดับค่าฝุ่นภายในห้อง น้อยกว่า 25 ไมโครกรัมต่อลูกบาศก์เมตร (ตามประกาศค่าเฝ้าระวังคุณภาพอากาศในอาคาร)</span>
+            </label>
+        </div>
+    </div>
+    <!-- --- จบส่วนแบบประเมินห้องปลอดฝุ่น --- -->
+
+    <!-- --- เริ่มส่วนแผนปรับปรุงและงบ --- -->
+    <div class="plan-section">
+        <div id="plan-banner" class="plan-banner">กำลังโหลดข้อมูลแผนปรับปรุง...</div>
+
+        <div class="kpi-grid" id="plan-summary"></div>
+
+        <div class="plan-settings" style="display: flex; align-items: center; gap: 10px; padding: 10px 20px;">
+            <button class="plan-btn" id="btn-toggle-edit" onclick="toggleEditMode()">แก้ไขข้อมูล</button>
+            <div id="passcode-container" style="display: none; align-items: center; gap: 10px;">
+                <label style="font-weight: 600; font-size: 0.9rem; color: var(--primary-color);">รหัส Passcode:</label>
+                <input type="password" id="plan-passcode" placeholder="••••••••" style="width: 150px; font-family: 'Chakra Petch', sans-serif;">
+                <button class="plan-btn" onclick="confirmEditMode()">ตกลง</button>
+            </div>
+        </div>
+
+        <details class="plan-settings">
+            <summary>ตั้งค่าสมมติฐานการคำนวณและราคาต่อหน่วย (แก้ไขได้)</summary>
+            <p class="plan-hint">
+                ตัวเลขตั้งต้นเป็นค่าประมาณเพื่อเริ่มใช้งาน ยังไม่ใช่ราคาจากใบเสนอราคา ให้แก้เป็นสเปกและราคาจริงของรุ่นที่จะจัดซื้อ<br>
+                <span style="color: #64748b; font-size: 0.8rem;">* อ้างอิงกรมอนามัย: CADR ควรมีค่า มากกว่าหรือเท่ากับ 3 เท่าของปริมาตรห้อง (ลบ.ม.) ใน 1 ชั่วโมง</span>
+            </p>
+            <div class="settings-grid" id="plan-settings-grid"></div>
+            
+            <button class="plan-btn" onclick="savePlanSettings(this)">บันทึกการตั้งค่า</button>
+            <span class="save-msg" id="plan-settings-msg"></span>
+        </details>
+
+        <div id="plan-list"></div>
+    </div>
+    <!-- --- จบส่วนแผนปรับปรุงและงบ --- -->
+</div>
+
+<script>
+    const googleSheetCsvUrl = "https://docs.google.com/spreadsheets/d/1K9S8nN2GvNWv7pG0i17Hfuf83D9po1HPK7E3o4qzDaU/export?format=csv&gid=492889691"; 
+    const pm25CsvUrl = "https://docs.google.com/spreadsheets/d/1-Une9oA0-ln6ApbhwaXFNpkniAvX7g1K9pNR800MJwQ/export?format=csv&gid=0";
+
+    function loadPM25Data() {
+        Papa.parse(pm25CsvUrl, {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            complete: function(results) {
+                try {
+                    if (results.data && results.data.length > 0) {
+                        const latestData = results.data[results.data.length - 1];
+                        const pm25Value = parseFloat(latestData["PM2.5"]);
+                        const timeValue = latestData["Datetime"] || "-";
+                        
+                        const displayEl = document.getElementById("pm25-display");
+                        const widgetEl = document.getElementById("pm25-widget");
+                        
+                        if (!isNaN(pm25Value)) {
+                            displayEl.innerText = pm25Value + " µg/m³";
+                            document.getElementById("pm25-time").innerText = "อัปเดต: " + timeValue;
+                            
+                            widgetEl.className = "pm25-widget";
+                            if (pm25Value <= 15) widgetEl.classList.add("pm25-level-1");
+                            else if (pm25Value <= 25) widgetEl.classList.add("pm25-level-2");
+                            else if (pm25Value <= 37.5) widgetEl.classList.add("pm25-level-3");
+                            else if (pm25Value <= 75) widgetEl.classList.add("pm25-level-4");
+                            else widgetEl.classList.add("pm25-level-5");
+                        } else {
+                            throw new Error("Invalid PM2.5 Data");
+                        }
+                    }
+                } catch (e) {
+                    showPM25Error();
+                }
+            },
+            error: function() {
+                showPM25Error();
+            }
+        });
+    }
+
+    function showPM25Error() {
+        const widgetEl = document.getElementById("pm25-widget");
+        widgetEl.className = "pm25-widget pm25-error";
+        document.getElementById("pm25-display").innerText = "ข้อมูลไม่พร้อมใช้งาน";
+        document.getElementById("pm25-time").innerText = "โปรดตรวจสอบการแชร์ไฟล์";
+    }
+
+    function loadData() {
+        Papa.parse(googleSheetCsvUrl, {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            transformHeader: function(header) {
+                return header.trim(); 
+            },
+            complete: function(results) {
+                if(results.data && results.data.length > 0) {
+                    renderDashboard(results.data);
+                } else {
+                    document.getElementById("table-body").innerHTML = '<tr><td colspan="6" style="text-align: center; color: red;">ไม่พบข้อมูลในไฟล์ โปรดตรวจสอบแบบฟอร์ม</td></tr>';
+                }
+            },
+            error: function(err) {
+                document.getElementById("table-body").innerHTML = '<tr><td colspan="6" style="text-align: center; color: red;">ไม่สามารถดึงข้อมูลตารางได้ โปรดตรวจสอบสิทธิ์การแชร์ไฟล์ Google Sheets เป็น "ทุกคนที่มีลิงก์ (Anyone with the link)"</td></tr>';
+            }
+        });
+    }
+
+    /* ปีที่ชีตมีคอลัมน์ลงทะเบียน เช่น ["68","69"] อัปเดตอัตโนมัติเมื่อเพิ่มคอลัมน์ปีใหม่ */
+    let REG_YEARS = [], LATEST_YEAR = "", PREV_YEAR = "";
+
+    function renderDashboard(data) {
+        let totalAreas = 0, readyAreas = 0, pendingAreas = 0;
+        let totalRooms = 0, readyRooms = 0, pendingRooms = 0;
+        let tableHTML = "";
+        const lapsedRooms = [];
+
+        REG_YEARS = (window.PlanCore ? PlanCore.allRegYears(data) : []);
+        LATEST_YEAR = REG_YEARS.length ? REG_YEARS[REG_YEARS.length - 1] : "";
+        PREV_YEAR = REG_YEARS.length > 1 ? REG_YEARS[REG_YEARS.length - 2] : "";
+
+        data.forEach(row => {
+            const building = row["อาคาร"] || "-";
+            const roomNameRaw = row["ชื่อ/รายละเอียดห้อง"] || "";
+            const roomName = roomNameRaw.trim();
+            const airconSysKey = Object.keys(row).find(k => k.includes("ระบบปรับอากาศและอุปกรณ์กรองฝุ่น"));
+            const airconSystem = airconSysKey ? row[airconSysKey] : "-";
+            const purifierCountStr = row["จำนวนเครื่องฟอกอากาศต่อห้อง"] || "0";
+            const note = row["หมายเหตุ"] || "";
+            
+            // อ่านคอลัมน์ลงทะเบียนทุกปีที่มีในชีต (ปี 68, ปี 69, ปีถัด ๆ ไป)
+            const regYears = window.PlanCore ? PlanCore.registeredYears(row) : [];
+            const inLatest = LATEST_YEAR ? regYears.includes(LATEST_YEAR) : false;
+            const inPrev = PREV_YEAR ? regYears.includes(PREV_YEAR) : false;
+            const isLapsed = inPrev && !inLatest;
+
+            const fullRowText = Object.values(row).join(" ").toLowerCase();
+
+            let subRoomCount = 1; 
+            const roomMatch = note.match(/(\d+)\s*ห้อง/);
+            if (roomMatch) {
+                subRoomCount = parseInt(roomMatch[1], 10);
+            }
+
+            let isReady = false;
+            let statusClass = "pending";
+            let statusBadge = "";
+
+            if (fullRowText.includes("positive pressure")) {
+                isReady = true;
+                statusClass = "ready";
+                statusBadge = '<span class="status-badge status-ready">พร้อม (Positive Pressure)</span>';
+            } else if (fullRowText.includes("negative pressure")) {
+                isReady = false;
+                statusClass = "pending";
+                statusBadge = '<span class="status-badge status-danger">ระวัง (Negative Pressure)</span>';
+            } else {
+                const purifierCount = parseInt(purifierCountStr) || 0;
+                if (purifierCount > 0) {
+                    isReady = true;
+                    statusClass = "ready";
+                    statusBadge = '<span class="status-badge status-ready">พร้อมด้านอุปกรณ์</span>';
+                } else {
+                    isReady = false;
+                    statusClass = "pending";
+                    statusBadge = '<span class="status-badge status-pending">รอจัดหาเพิ่มเติม</span>';
+                }
+            }
+
+            totalAreas++;
+            totalRooms += subRoomCount;
+            if (isReady) { readyAreas++; readyRooms += subRoomCount; } 
+            else { pendingAreas++; pendingRooms += subRoomCount; }
+
+            let displayRoomName = roomName;
+
+            if (subRoomCount > 1) {
+                displayRoomName += `<br><span class="sub-room-badge">พื้นที่นี้มี ${subRoomCount} ห้องย่อย</span>`;
+            }
+
+            // ป้ายปีที่ลงทะเบียน
+            let regCell;
+            if (regYears.length) {
+                regCell = regYears.map(y =>
+                    `<span class="reg-badge ${y === LATEST_YEAR ? "y-new" : "y-old"}">ปี ${y}</span>`
+                ).join("");
+                if (isLapsed) regCell += `<span class="reg-lapsed">ยังไม่ได้ลงปี ${LATEST_YEAR}</span>`;
+            } else {
+                regCell = '<span class="reg-none">ยังไม่เคยลงทะเบียน</span>';
+            }
+            if (isLapsed) lapsedRooms.push(`${building} · ${roomName}`);
+
+            tableHTML += `
+                <tr class="data-row" data-status="${statusClass}" data-reg="${regYears.join(" ")}">
+                    <td>${building}</td>
+                    <td>${displayRoomName}</td>
+                    <td>${airconSystem}</td>
+                    <td>${purifierCountStr} ${purifierCountStr !== "0" && purifierCountStr !== "-" && !purifierCountStr.includes("เครื่อง") ? "เครื่อง" : ""}</td>
+                    <td class="note-text">${note || "-"}</td>
+                    <td>${regCell}</td>
+                    <td>${statusBadge}</td>
+                </tr>
+            `;
+        });
+
+        tableHTML += `<tr id="table-empty" style="display:none"><td colspan="7" style="text-align:center;color:#94a3b8;padding:28px">ไม่พบรายการที่ตรงกับตัวกรองหรือคำค้นหา</td></tr>`;
+
+        document.getElementById("kpi-total-areas").innerText = totalAreas;
+        document.getElementById("kpi-total-rooms").innerText = `รวมทั้งหมด ${totalRooms} ห้องย่อย`;
+        document.getElementById("table-body").innerHTML = tableHTML;
+
+        renderRegistrationSummary(data, { totalAreas, readyAreas, pendingAreas, readyRooms, pendingRooms, lapsedRooms });
+
+        initPlan(data);
+    }
+
+    /* ===== การ์ดรายปี + แถบความคืบหน้า + แถบความพร้อมด้านอุปกรณ์ ===== */
+    function renderRegistrationSummary(data, eq) {
+        const st = window.PlanCore ? PlanCore.dashboardStats(data) : null;
+        const latest = LATEST_YEAR, prev = PREV_YEAR;
+        const be = y => `25${y}`;   // 68 -> 2568
+
+        if (st && latest) {
+            const L = st.reg[latest] || { areas: 0, rooms: 0 };
+            document.getElementById("kpi-latest-title").innerText = `ลงทะเบียนแล้ว ปี ${be(latest)}`;
+            document.getElementById("kpi-latest-areas").innerText = L.areas;
+            document.getElementById("kpi-latest-sub").innerText =
+                `${L.rooms} ห้องย่อย` + (prev ? ` · เพิ่มใหม่จากปีก่อน ${st.newLatest} จุด` : "");
+
+            const kpiPrev = document.getElementById("kpi-prev-title").closest(".kpi-card");
+            if (prev) {
+                const Pv = st.reg[prev] || { areas: 0, rooms: 0 };
+                document.getElementById("kpi-prev-title").innerText = `เคยลงทะเบียน ปี ${be(prev)}`;
+                document.getElementById("kpi-prev-areas").innerText = Pv.areas;
+                document.getElementById("kpi-prev-sub").innerText =
+                    st.lapsed ? `ยังไม่ได้ลงปี ${be(latest)} อีก ${st.lapsed} จุด` : `ลงต่อในปี ${be(latest)} ครบทุกจุด`;
+            } else if (kpiPrev) {
+                kpiPrev.style.display = "none";
+            }
+
+            document.getElementById("kpi-none-areas").innerText = st.regNone;
+            document.getElementById("kpi-none-sub").innerText = `คิดเป็น ${st.regNoneRooms} ห้องย่อย ที่ยังไม่เคยอยู่ในทะเบียน`;
+
+            // แถบเทียบรายปี
+            const maxAreas = Math.max(1, ...st.years.map(y => (st.reg[y] || {}).areas || 0));
+            document.getElementById("sp-reg-caption").innerText =
+                prev ? `เทียบปี ${be(prev)} กับปี ${be(latest)} จากทั้งหมด ${st.totalAreas} จุด` : `จากทั้งหมด ${st.totalAreas} จุด`;
+            document.getElementById("sp-reg-rows").innerHTML = st.years.map(y => {
+                const r = st.reg[y] || { areas: 0, rooms: 0 };
+                const pct = (r.areas / maxAreas) * 100;
+                return `<div class="sp-row">
+                    <span class="lbl">ปี ${be(y)}</span>
+                    <div class="track"><div class="fill" style="background:${y === latest ? "#10b981" : "#94a3b8"};width:${pct}%"></div></div>
+                    <span class="num">${r.areas} จุด · ${r.rooms} ห้องย่อย</span>
+                </div>`;
+            }).join("");
+
+            const chips = [];
+            if (prev) {
+                chips.push(`<span class="sp-chip up">เพิ่มใหม่ปี ${be(latest)} จำนวน ${st.newLatest} จุด</span>`);
+                if (st.lapsed) chips.push(`<span class="sp-chip down">เคยลงปี ${be(prev)} แต่ปีนี้ยังไม่ได้ลง ${st.lapsed} จุด</span>`);
+            }
+            document.getElementById("sp-reg-chips").innerHTML = chips.join("");
+            document.getElementById("sp-reg-note").innerHTML = eq.lapsedRooms.length
+                ? `พื้นที่ที่ควรตามต่อ: <b>${eq.lapsedRooms.join(" / ")}</b>`
+                : "";
+        }
+
+        // แถบความพร้อมด้านอุปกรณ์
+        const tot = Math.max(1, eq.totalAreas);
+        document.getElementById("sp-eq-ready").style.width = (eq.readyAreas / tot) * 100 + "%";
+        document.getElementById("sp-eq-pending").style.width = (eq.pendingAreas / tot) * 100 + "%";
+        document.getElementById("sp-eq-num").innerText = `พร้อม ${eq.readyAreas} · รอจัดหา ${eq.pendingAreas} จุด`;
+
+        // ป้ายบนปุ่มตัวกรองให้ตรงกับปีจริง
+        if (latest) {
+            document.getElementById("chip-reg-latest").innerText = `ลงทะเบียนปี ${be(latest)}`;
+            document.getElementById("chip-reg-none").innerText = `ยังไม่ได้ลงปี ${be(latest)}`;
+        }
+    }
+
+    /* ===== สลับมุมมอง: ตาราง / แบบประเมิน / แผนและงบ ===== */
+    function switchView(view, buttonElement) {
+        document.querySelectorAll('.view-tabs button').forEach(btn => btn.classList.remove('active'));
+        if (buttonElement) buttonElement.classList.add('active');
+
+        document.getElementById('view-table').style.display = view === 'table' ? '' : 'none';
+        document.querySelector('.assessment-section').style.display = view === 'assessment' ? 'block' : 'none';
+        document.querySelector('.plan-section').style.display = view === 'plan' ? 'block' : 'none';
+    }
+
+    /* ===== ตัวกรองแถวในตาราง (ทำงานร่วมกับช่องค้นหา) ===== */
+    let currentFilter = 'all';
+
+    function filterTable(status, buttonElement) {
+        currentFilter = status;
+        document.querySelectorAll('.filter-group .chip').forEach(btn => btn.classList.remove('active'));
+        if (buttonElement) buttonElement.classList.add('active');
+        applyRowFilter();
+    }
+
+    function rowMatchesFilter(row) {
+        const regs = (row.getAttribute('data-reg') || '').split(' ').filter(Boolean);
+        switch (currentFilter) {
+            case 'ready':
+            case 'pending':    return row.getAttribute('data-status') === currentFilter;
+            case 'reg-latest': return LATEST_YEAR ? regs.includes(LATEST_YEAR) : true;
+            case 'reg-missing':return LATEST_YEAR ? !regs.includes(LATEST_YEAR) : true;
+            default:           return true;
+        }
+    }
+
+    function applyRowFilter() {
+        const input = (document.getElementById("searchInput").value || "").toLowerCase();
+        let shown = 0;
+        document.querySelectorAll('.data-row').forEach(row => {
+            const ok = rowMatchesFilter(row) && row.innerText.toLowerCase().includes(input);
+            row.style.display = ok ? '' : 'none';
+            if (ok) shown++;
+        });
+        const empty = document.getElementById('table-empty');
+        if (empty) empty.style.display = shown ? 'none' : '';
+    }
+
+    function searchTable() { applyRowFilter(); }
+
+    /* ===================== แผนปรับปรุงและงบ ===================== */
+    let isEditMode = false;
+    let currentPasscode = "";
+
+    function toggleEditMode() {
+        document.getElementById('btn-toggle-edit').style.display = 'none';
+        document.getElementById('passcode-container').style.display = 'flex';
+    }
+
+    function confirmEditMode() {
+        const pass = document.getElementById('plan-passcode').value.trim();
+        if (!pass) {
+            alert('กรุณากรอกรหัส Passcode');
+            return;
+        }
+        currentPasscode = pass;
+        isEditMode = true;
+        document.getElementById('passcode-container').innerHTML = `<span style="color: var(--success-color); font-weight: 600;">ปลดล็อกโหมดแก้ไขแล้ว</span>`;
+        renderPlanSettings();
+        renderPlan();
+    }
+    // วาง URL ของ Google Apps Script Web App (ลงท้ายด้วย /exec) ที่นี่ เพื่อให้บันทึกลง Google Sheets ต้นฉบับได้
+    // ถ้าเว้นว่าง ระบบจะบันทึกไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwsNlYN0DNiGsg0ReY1-mDPlYdxv4M9VPsulZtGvOgmeFqFAlmwQJ46rKc38QGAUTGMGA/exec";
+
+    const PLAN_SETTING_FIELDS = [
         ["defaultH",      "ความสูงเพดานสมมติ เมื่อไม่ได้กรอก (ม.)", 2.7],
         ["achPurifier",   "เครื่องฟอก: รอบการฟอกเป้าหมาย (เท่าของปริมาตรห้อง/ชม.)", 3],
         ["cadrUnit",      "เครื่องฟอก: CADR ต่อเครื่อง (ลบ.ม./ชม.)", 300],
@@ -21,8 +736,8 @@
         ["priceCO2",      "เครื่องวัด CO₂: ราคาต่อห้อง (บาท)", 1500]
     ];
 
-    /* ---------- กฎจัดลำดับความเร่งด่วน เรียงจากกลุ่มเปราะบางที่สุด ---------- */
-    var PLAN_RULES = [
+    // เรียงจากกลุ่มเปราะบางที่สุดไปน้อยที่สุด กฎที่อยู่ก่อนจะถูกใช้ก่อน
+    const PLAN_RULES = [
         [/TB/,                       3, "ห้องแยกโรคติดเชื้อทางอากาศ ต้องเป็น negative pressure เพื่อไม่ให้เชื้อออกนอกห้อง จึงไม่ปรับเป็นห้องปลอดฝุ่นแบบ positive pressure"],
         [/NICU|ทารก/,                1, "ทารกแรกเกิดและทารกป่วยหนัก ปอดยังพัฒนาไม่เต็มที่ เป็นกลุ่มเปราะบางที่สุด"],
         [/กุมาร/,                    1, "เด็กเล็กหายใจเร็ว ได้รับฝุ่นต่อน้ำหนักตัวมากกว่าผู้ใหญ่ และนอนรักษาต่อเนื่อง"],
@@ -43,71 +758,57 @@
         [/ประชุม|ควบคุมโรค/,         4, "ไม่ใช่พื้นที่ดูแลผู้ป่วยโดยตรง ผู้ใช้ส่วนใหญ่เป็นเจ้าหน้าที่"],
         [/โถง/,                      4, "โถงเปิดโล่ง ปิดห้องไม่ได้ คนอยู่ระยะสั้น"]
     ];
+    const PLAN_LEVEL_NAMES = { 1: "ระดับ 1 เร่งด่วนที่สุด", 2: "ระดับ 2 เร่งด่วน", 3: "ระดับ 3 ปานกลาง", 4: "ระดับ 4 รอได้" };
+    const PLAN_METHOD_NAMES = { purifier: "เครื่องฟอกอากาศ", pp: "Positive pressure DIY", sheet: "แผ่นกรองติดแอร์", other: "อุดช่องรั่ว + เครื่องวัด CO₂", keep: "คงระบบเดิม ไม่ใช้งบ" };
 
-    var PLAN_LEVEL_NAMES = { 1: "ระดับ 1 เร่งด่วนที่สุด", 2: "ระดับ 2 เร่งด่วน", 3: "ระดับ 3 ปานกลาง", 4: "ระดับ 4 รอได้" };
-    var PLAN_LEVEL_SHORT = { 1: "เร่งด่วนที่สุด", 2: "เร่งด่วน", 3: "ปานกลาง", 4: "รอได้" };
-    var PLAN_LEVEL_COLORS = { 1: "#b91c1c", 2: "#c2410c", 3: "#a16207", 4: "#475569" };
-    var PLAN_METHOD_NAMES = {
-        purifier: "เครื่องฟอกอากาศ",
-        pp: "Positive pressure DIY",
-        sheet: "แผ่นกรองติดแอร์",
-        other: "อุดช่องรั่ว + เครื่องวัด CO₂",
-        keep: "คงระบบเดิม ไม่ใช้งบ"
-    };
+    let planRooms = [];
+    let planSettings = {};
+    let planOnline = false;
 
-    /* ---------- ตัวช่วยพื้นฐาน ---------- */
+    function esc(v) {
+        return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
     function num(v) {
-        var n = parseFloat(String(v == null ? "" : v).replace(/,/g, ""));
+        const n = parseFloat(String(v == null ? "" : v).replace(/,/g, ""));
         return isNaN(n) || n <= 0 ? null : n;
     }
     function baht(n) { return Math.round(n).toLocaleString("th-TH") + " บาท"; }
-    function esc(v) {
-        return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
-            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-        });
-    }
-    function defaultSettings() {
-        var s = {};
-        PLAN_SETTING_FIELDS.forEach(function (f) { s[f[0]] = f[2]; });
-        return s;
-    }
 
-    /* ---------- อ่านแถวจาก Google Sheets ให้เป็นวัตถุห้อง ---------- */
     function buildPlanRoom(row) {
-        var building = (row["อาคาร"] || "-").trim();
-        var name = (row["ชื่อ/รายละเอียดห้อง"] || "").trim();
+        const building = (row["อาคาร"] || "-").trim();
+        const name = (row["ชื่อ/รายละเอียดห้อง"] || "").trim();
+        
+        // ปรับให้อ่านชื่อคอลัมน์แบบยืดหยุ่น ป้องกัน Google Sheets เปลี่ยนชื่อหัวคอลัมน์
+        const sysKey = Object.keys(row).find(k => k.includes("ระบบปรับอากาศ") || k.includes("อุปกรณ์กรองฝุ่น"));
+        const sys = sysKey ? (row[sysKey] || "") : "";
+        
+        const acKey = Object.keys(row).find(k => k.includes("เครื่องปรับอากาศ") || k.includes("แอร์"));
+        const acRaw = acKey ? (row[acKey] || "").toString() : "";
+        
+        const purKey = Object.keys(row).find(k => k.includes("เครื่องฟอก"));
+        const purRaw = purKey ? (row[purKey] || "").toString() : "";
+        
+        const note = row["หมายเหตุ"] || "";
+        const full = Object.values(row).join(" ").toLowerCase();
+        const subMatch = note.match(/(\d+)\s*ห้อง/);
 
-        var keys = Object.keys(row);
-        var sysKey = keys.find(function (k) { return k.indexOf("ระบบปรับอากาศ") >= 0 || k.indexOf("อุปกรณ์กรองฝุ่น") >= 0; });
-        var sys = sysKey ? (row[sysKey] || "") : "";
-
-        var acKey = keys.find(function (k) { return k.indexOf("เครื่องปรับอากาศ") >= 0 || k.indexOf("แอร์") >= 0; });
-        var acRaw = acKey ? String(row[acKey] || "") : "";
-
-        var purKey = keys.find(function (k) { return k.indexOf("เครื่องฟอก") >= 0; });
-        var purRaw = purKey ? String(row[purKey] || "") : "";
-
-        var note = row["หมายเหตุ"] || "";
-        var full = Object.keys(row).map(function (k) { return row[k]; }).join(" ").toLowerCase();
-        var subMatch = note.match(/(\d+)\s*ห้อง/);
-
-        var ruleIndex = PLAN_RULES.findIndex(function (r) { return r[0].test(name); });
+        let ruleIndex = PLAN_RULES.findIndex(r => r[0].test(name));
         if (ruleIndex < 0) ruleIndex = PLAN_RULES.length;
-        var rule = PLAN_RULES[ruleIndex] || [null, 3, "ยังไม่ได้จัดกลุ่ม โปรดระบุเหตุผล"];
+        const rule = PLAN_RULES[ruleIndex] || [null, 3, "ยังไม่ได้จัดกลุ่ม โปรดระบุเหตุผล"];
 
-        var acCount = parseInt(acRaw, 10) || 0;
-        var purCount = parseInt(purRaw, 10) || 0;
+        const acCount = parseInt(acRaw, 10) || 0;
+        const purCount = parseInt(purRaw, 10) || 0;
 
         return {
-            key: building + "|" + name, building: building, name: name,
+            key: building + "|" + name, building, name,
             sub: subMatch ? parseInt(subMatch[1], 10) : 1,
-            hasAC: sys.indexOf("เครื่องปรับอากาศ") >= 0 || sys.indexOf("แอร์") >= 0 || acCount > 0,
-            central: acRaw.indexOf("เซ็นทรัล") >= 0,
+            hasAC: sys.includes("เครื่องปรับอากาศ") || sys.includes("แอร์") || acCount > 0,
+            central: acRaw.includes("เซ็นทรัล"),
             acCount: acCount,
             purCount: purCount,
-            sysPurifier: sys.indexOf("เครื่องฟอก") >= 0 || purCount > 0,
-            pressure: full.indexOf("positive pressure") >= 0 ? "positive" : (full.indexOf("negative pressure") >= 0 ? "negative" : ""),
-            ruleIndex: ruleIndex, defaultLevel: rule[1], defaultReason: rule[2],
+            sysPurifier: sys.includes("เครื่องฟอก") || purCount > 0,
+            pressure: full.includes("positive pressure") ? "positive" : (full.includes("negative pressure") ? "negative" : ""),
+            ruleIndex, defaultLevel: rule[1], defaultReason: rule[2],
             saved: {}
         };
     }
@@ -123,52 +824,51 @@
         return "sheet";
     }
 
-    /* ---------- คำนวณวิธีและราคาของห้องหนึ่งห้อง ---------- */
-    function calcPlan(r, s) {
-        s = s || defaultSettings();
-        var d = r.saved;
-        var w = num(d.w), l = num(d.l), people = num(d.people) || 0;
-        var area = (w && l) ? w * l : num(d.area);
-        var assumedH = !num(d.h);
-        var h = num(d.h) || s.defaultH;
+    function calcPlan(r) {
+        const s = planSettings, d = r.saved;
+        const w = num(d.w), l = num(d.l), people = num(d.people) || 0;
+        const area = (w && l) ? w * l : num(d.area);
+        const assumedH = !num(d.h);
+        const h = num(d.h) || s.defaultH;
+        
+        const manualVol = num(d.vol_m3);
+        // ถ้าระบุ ลบ.ม. มาโดยตรงให้ใช้เลย ถ้าไม่ระบุ ค่อยเอา ตร.ม. ไปคูณความสูง
+        const vol = manualVol ? manualVol : (area ? area * h : null);
+        const out = { area, vol, assumedH, h, manualVol, methods: {} };
 
-        var manualVol = num(d.vol_m3);
-        var vol = manualVol ? manualVol : (area ? area * h : null);
-        var out = { area: area, vol: vol, assumedH: assumedH, h: h, manualVol: manualVol, methods: {} };
-
-        /* เครื่องฟอกอากาศ */
-        var pu = { warn: "", hint: "" };
+        // เครื่องฟอกอากาศ
+        const pu = { warn: "", hint: "" };
         if (vol) {
             pu.need = vol * s.achPurifier;
-            var currentCadr = num(d.existingCadr) || 0;
-            var remainingNeed = Math.max(0, pu.need - currentCadr);
-            pu.n = Math.ceil(remainingNeed / s.cadrUnit);
+            const currentCadr = num(d.existingCadr) || 0;
+            const remainingNeed = Math.max(0, pu.need - currentCadr); // หา CADR ที่ยังขาด
+            pu.n = Math.ceil(remainingNeed / s.cadrUnit); // จำนวนเครื่องที่ต้องซื้อใหม่
             pu.cost = pu.n * s.pricePurifier * r.sub;
-
+            
             if (currentCadr >= pu.need) {
-                pu.text = "ต้องการ CADR " + Math.round(pu.need).toLocaleString() + " ลบ.ม./ชม. (มีแล้ว " + currentCadr + ") เพียงพอแล้ว ไม่ต้องซื้อเพิ่ม";
+                pu.text = `ต้องการ CADR ${Math.round(pu.need).toLocaleString()} ลบ.ม./ชม. (มีแล้ว ${currentCadr}) เพียงพอแล้ว ไม่ต้องซื้อเพิ่ม`;
                 pu.cost = 0;
             } else if (currentCadr > 0) {
-                pu.text = "ต้องการ CADR " + Math.round(pu.need).toLocaleString() + " (มีเครื่องเดิม CADR " + currentCadr + ") ขาดอีก " + Math.round(remainingNeed).toLocaleString() + " ลบ.ม./ชม. = ซื้อเพิ่ม " + pu.n + " เครื่อง";
+                pu.text = `ต้องการ CADR ${Math.round(pu.need).toLocaleString()} (มีเครื่องเดิม CADR ${currentCadr}) ขาดอีก ${Math.round(remainingNeed).toLocaleString()} ลบ.ม./ชม. = ซื้อเพิ่ม ${pu.n} เครื่อง`;
             } else {
-                pu.text = "ต้องการ CADR รวม " + Math.round(pu.need).toLocaleString() + " ลบ.ม./ชม. = ซื้อใหม่ " + pu.n + " เครื่อง";
+                pu.text = `ต้องการ CADR รวม ${Math.round(pu.need).toLocaleString()} ลบ.ม./ชม. = ซื้อใหม่ ${pu.n} เครื่อง`;
                 if (r.purCount > 0) {
-                    pu.hint = '*พบเครื่องเดิม ' + r.purCount + ' เครื่อง โปรดระบุ "CADR เครื่องเดิมรวม" ในช่องด้านบนเพื่อนำมาคำนวณหักลบยอดซื้อ';
+                    pu.hint = `*พบเครื่องเดิม ${r.purCount} เครื่อง โปรดระบุ "CADR เครื่องเดิมรวม" ในช่องด้านบนเพื่อนำมาคำนวณหักลบยอดซื้อ`;
                 }
             }
-            if (r.sub > 1) pu.text += " ต่อห้อง × " + r.sub + " ห้อง";
+            if (r.sub > 1) pu.text += ` ต่อห้อง × ${r.sub} ห้อง`;
         }
         if (!r.hasAC) pu.warn = "ไม่แนะนำ: ห้องไม่มีแอร์ ถ้าปิดห้องเพื่อเปิดเครื่องฟอก CO₂ จะคั่งและห้องจะร้อน";
         else if (!pu.hint) pu.hint = "ต้องปิดประตูหน้าต่าง และเปิดระบายอากาศช่วงฝุ่นน้อยเพื่อลด CO₂";
         out.methods.purifier = pu;
 
-        /* Positive pressure DIY */
-        var pp = { warn: "", hint: "" };
+        // Positive pressure DIY
+        const pp = { warn: "", hint: "" };
         if (vol) {
             pp.need = Math.max(vol * s.achPP, people * s.m3PerPerson);
             pp.n = Math.ceil(pp.need / s.flowPP);
             pp.cost = pp.n * s.pricePP * r.sub;
-            pp.text = "ต้องเติมอากาศ " + Math.round(pp.need).toLocaleString() + " ลบ.ม./ชม. = " + pp.n + " ชุด" + (r.sub > 1 ? " ต่อห้อง × " + r.sub + " ห้อง" : "");
+            pp.text = `ต้องเติมอากาศ ${Math.round(pp.need).toLocaleString()} ลบ.ม./ชม. = ${pp.n} ชุด` + (r.sub > 1 ? ` ต่อห้อง × ${r.sub} ห้อง` : "");
         }
         if (r.pressure === "negative") pp.warn = "ห้ามทำก่อนปรึกษาทีมควบคุมการติดเชื้อ: ห้องนี้บันทึกเป็น negative pressure";
         else if (r.pressure === "positive") pp.hint = "ห้องนี้เป็น positive pressure อยู่แล้ว";
@@ -176,176 +876,263 @@
         else pp.warn = "ไม่แนะนำสำหรับห้องแอร์: การเติมอากาศจากภายนอกจะทำให้ห้องร้อนขึ้น แอร์ทำงานหนักและเปลืองไฟ (เหมาะกับห้องพัดลมมากกว่า)";
         out.methods.pp = pp;
 
-        /* แผ่นกรองติดแอร์ */
-        var sh = { warn: "", hint: "" };
+        // แผ่นกรองติดแอร์
+        const sh = { warn: "", hint: "" };
         if (!r.hasAC) sh.warn = "ใช้ไม่ได้: ห้องไม่มีแอร์";
         else if (r.central) sh.warn = "เซ็นทรัลแอร์: ต้องให้ช่างประเมินการใส่แผ่นกรองที่เครื่องส่งลมหรือช่องลมกลับ ประเมินราคาจากหน้านี้ไม่ได้";
         else {
-            var n = r.acCount || 1;
+            const n = r.acCount || 1;
             sh.n = n;
-            sh.cost = n * s.priceSheet * r.sub;
-            sh.text = n + " เครื่อง" + (r.acCount ? "" : " (ไม่ได้ระบุจำนวนแอร์ สมมติ 1 เครื่อง)") + (r.sub > 1 ? " ต่อห้อง × " + r.sub + " ห้อง" : "");
+            sh.cost = n * planSettings.priceSheet * r.sub;
+            sh.text = `${n} เครื่อง${r.acCount ? "" : " (ไม่ได้ระบุจำนวนแอร์ สมมติ 1 เครื่อง)"}` + (r.sub > 1 ? ` ต่อห้อง × ${r.sub} ห้อง` : "");
             sh.hint = "ถูกและเร็วที่สุด แต่กรองได้น้อยกว่าเครื่องฟอก และทำให้ลมแอร์เบาลง ไม่ต้องใช้ขนาดห้อง";
         }
         out.methods.sheet = sh;
 
-        /* วิธีอื่น */
+        // วิธีอื่น
         out.methods.other = {
             warn: "", cost: (s.priceSeal + s.priceCO2) * r.sub,
-            text: "อุดช่องรั่ว + เครื่องวัด CO₂" + (r.sub > 1 ? " × " + r.sub + " ห้อง" : ""),
+            text: "อุดช่องรั่ว + เครื่องวัด CO₂" + (r.sub > 1 ? ` × ${r.sub} ห้อง` : ""),
             hint: "ใช้เสริมกับวิธีอื่น ลำพังอย่างเดียวลดฝุ่นได้จำกัด"
         };
-        out.methods.keep = {
-            warn: "", cost: 0,
-            text: r.pressure === "negative"
-                ? "คงระบบเดิม และให้ทีมควบคุมการติดเชื้อยืนยันว่าเป็น negative pressure โดยตั้งใจ"
-                : "มีระบบอยู่แล้ว ดูแลไส้กรองและวัดค่าฝุ่นในห้องเป็นระยะ",
-            hint: ""
-        };
+        out.methods.keep = { warn: "", cost: 0, text: r.pressure === "negative" ? "คงระบบเดิม และให้ทีมควบคุมการติดเชื้อยืนยันว่าเป็น negative pressure โดยตั้งใจ" : "มีระบบอยู่แล้ว ดูแลไส้กรองและวัดค่าฝุ่นในห้องเป็นระยะ", hint: "" };
 
         out.chosen = d.method || recommendMethod(r);
-        var c = out.methods[out.chosen];
+        const c = out.methods[out.chosen];
         out.chosenCost = (c && typeof c.cost === "number") ? c.cost : null;
         return out;
     }
 
-    /* =====================================================================
-       การลงทะเบียนห้องปลอดฝุ่นรายปี
-       ชีตมีคอลัมน์ "ลงทะเบียนห้องปลอดฝุ่นปี 68" และ "...ปี 69"
-       โค้ดนี้หาคอลัมน์จากรูปแบบชื่อ ไม่ผูกกับชื่อเต็ม
-       ปีหน้าเพิ่มคอลัมน์ "ลงทะเบียนห้องปลอดฝุ่นปี 70" ได้เลย ไม่ต้องแก้โค้ด
-       ===================================================================== */
-    function regColumns(row) {
-        var out = [];
-        Object.keys(row).forEach(function (k) {
-            if (k.indexOf("ลงทะเบียน") < 0) return;
-            var m = k.match(/(\d{2,4})\s*$/);
-            if (m) {
-                out.push({ key: k, year: m[1].slice(-2) });
-            } else {
-                /* ชื่อคอลัมน์แบบเก่า "ลงทะเบียนห้องปลอดฝุ่นในปี" ที่เก็บปีไว้ในค่าของเซลล์ */
-                var v = String(row[k] == null ? "" : row[k]).match(/(\d{2,4})/);
-                if (v) out.push({ key: k, year: v[1].slice(-2) });
-            }
+    function stateTags(r) {
+        const t = [];
+        if (r.central) t.push(["เซ็นทรัลแอร์", "good"]);
+        else if (r.hasAC) t.push(["มีแอร์" + (r.acCount ? " " + r.acCount + " เครื่อง" : ""), "good"]);
+        else t.push(["ไม่มีแอร์", "bad"]);
+        t.push(r.purCount ? ["เครื่องฟอก " + r.purCount + " เครื่อง", "good"] : (r.sysPurifier ? ["มีเครื่องฟอก ไม่ระบุจำนวน", "good"] : ["ไม่มีเครื่องฟอก", "bad"]));
+        if (r.pressure === "positive") t.push(["Positive pressure", "good"]);
+        if (r.pressure === "negative") t.push(["Negative pressure", "bad"]);
+        if (r.sub > 1) t.push([r.sub + " ห้องย่อย", ""]);
+        return t.map(x => `<span class="state-tag ${x[1]}">${esc(x[0])}</span>`).join("");
+    }
+
+    function renderPlanResult(i) {
+        const r = planRooms[i], c = calcPlan(r), rec = recommendMethod(r);
+        let html = "";
+        if (c.manualVol) html += `<span class="plan-hint">ใช้ปริมาตรที่ระบุเอง ${c.vol.toFixed(1)} ลบ.ม.${r.sub > 1 ? " ต่อห้องย่อย" : ""}</span>`;
+        else if (c.vol) html += `<span class="plan-hint">พื้นที่ ${c.area.toFixed(1)} ตร.ม. ปริมาตร ${c.vol.toFixed(1)} ลบ.ม.${r.sub > 1 ? " ต่อห้องย่อย" : ""}${c.assumedH ? ` (ไม่ได้กรอกความสูง ใช้ค่าสมมติ ${c.h} ม.)` : ""}</span>`;
+        else html += `<span class="plan-hint">กรอกกว้าง × ยาว, ตร.ม. หรือ ลบ.ม. เพื่อคำนวณจำนวนเครื่องฟอกและชุด positive pressure${r.sub > 1 ? " (กรอกขนาดของห้องย่อย 1 ห้อง)" : ""}</span>`;
+        html += `<table><thead><tr><th>วิธี</th><th>ต้องใช้</th><th>ประมาณราคา</th></tr></thead><tbody>`;
+        ["purifier", "pp", "sheet", "other", "keep"].forEach(m => {
+            if (m === "keep" && !r.pressure && c.chosen !== "keep") return;
+            const x = c.methods[m];
+            html += `<tr class="${c.chosen === m ? "chosen" : ""}"><td>${PLAN_METHOD_NAMES[m]}${rec === m ? " ★" : ""}</td>` +
+                `<td>${x.text ? esc(x.text) : (x.warn ? "" : "รอขนาดห้อง")}` +
+                (x.warn ? `<span class="plan-warn">${esc(x.warn)}</span>` : "") + (x.hint ? `<span class="plan-hint">${esc(x.hint)}</span>` : "") + `</td>` +
+                `<td>${typeof x.cost === "number" ? baht(x.cost) : "-"}</td></tr>`;
         });
-        out.sort(function (a, b) { return a.year < b.year ? -1 : 1; });
-        return out;
-    }
-    function registeredYears(row) {
-        return regColumns(row).filter(function (c) {
-            var v = String(row[c.key] == null ? "" : row[c.key]).trim();
-            return v !== "" && v !== "0" && v !== "-";
-        }).map(function (c) { return c.year; });
-    }
-    function allRegYears(data) {
-        var set = {};
-        (data || []).forEach(function (row) {
-            regColumns(row).forEach(function (c) { set[c.year] = true; });
-        });
-        return Object.keys(set).sort();
+        html += `</tbody></table><span class="plan-hint">★ = วิธีที่ระบบแนะนำจากสภาพห้อง แถวสีฟ้า = วิธีที่เลือกและนำไปรวมงบ</span>`;
+        document.getElementById("plan-result-" + i).innerHTML = html;
     }
 
-    /* ---------- สถานะความพร้อมของแถวหนึ่งแถว ตรรกะเดียวกับตารางในแดชบอร์ด ---------- */
-    function isReadyRow(row) {
-        var purifierCountStr = row["จำนวนเครื่องฟอกอากาศต่อห้อง"] || "0";
-        var fullRowText = Object.keys(row).map(function (k) { return row[k]; }).join(" ").toLowerCase();
-        if (fullRowText.indexOf("positive pressure") >= 0) return true;
-        if (fullRowText.indexOf("negative pressure") >= 0) return false;
-        return (parseInt(purifierCountStr, 10) || 0) > 0;
-    }
-    function subRooms(row) {
-        var m = (row["หมายเหตุ"] || "").match(/(\d+)\s*ห้อง/);
-        return m ? parseInt(m[1], 10) : 1;
-    }
-
-    /* ---------- สถิติหน้าแรก ---------- */
-    function dashboardStats(data) {
-        var st = {
-            totalAreas: 0, readyAreas: 0, pendingAreas: 0,
-            totalRooms: 0, readyRooms: 0, pendingRooms: 0,
-            buildings: {},
-            years: allRegYears(data),      /* เช่น ["68","69"] */
-            reg: {},                       /* reg["69"] = { areas, rooms } */
-            regNone: 0, regNoneRooms: 0,   /* ไม่เคยลงทะเบียนเลยสักปี */
-            newLatest: 0, lapsed: 0,       /* เพิ่มใหม่ปีล่าสุด / ปีก่อนมีแต่ปีล่าสุดไม่มี */
-            latestYear: "", prevYear: ""
-        };
-        st.latestYear = st.years.length ? st.years[st.years.length - 1] : "";
-        st.prevYear = st.years.length > 1 ? st.years[st.years.length - 2] : "";
-        st.years.forEach(function (y) { st.reg[y] = { areas: 0, rooms: 0 }; });
-
-        data.forEach(function (row) {
-            var subRoomCount = subRooms(row);
-            var isReady = isReadyRow(row);
-
-            st.totalAreas++;
-            st.totalRooms += subRoomCount;
-            if (isReady) { st.readyAreas++; st.readyRooms += subRoomCount; }
-            else { st.pendingAreas++; st.pendingRooms += subRoomCount; }
-
-            var ys = registeredYears(row);
-            ys.forEach(function (y) {
-                if (!st.reg[y]) st.reg[y] = { areas: 0, rooms: 0 };
-                st.reg[y].areas++;
-                st.reg[y].rooms += subRoomCount;
-            });
-            if (!ys.length) { st.regNone++; st.regNoneRooms += subRoomCount; }
-            if (st.latestYear) {
-                var inLatest = ys.indexOf(st.latestYear) >= 0;
-                var inPrev = st.prevYear ? ys.indexOf(st.prevYear) >= 0 : false;
-                if (inLatest && !inPrev) st.newLatest++;
-                if (inPrev && !inLatest) st.lapsed++;
-            }
-
-            var b = (row["อาคาร"] || "-").trim() || "-";
-            st.buildings[b] = st.buildings[b] || { total: 0, ready: 0 };
-            st.buildings[b].total++;
-            if (isReady) st.buildings[b].ready++;
-        });
-        return st;
-    }
-
-    /* ---------- สรุปงบรายระดับ ตรรกะเดียวกับการ์ดสรุปในแดชบอร์ด ---------- */
-    function planSummary(rooms, s) {
-        var sum = { 1: 0, 2: 0, 3: 0, 4: 0 }, cnt = { 1: 0, 2: 0, 3: 0, 4: 0 }, subs = { 1: 0, 2: 0, 3: 0, 4: 0 };
-        var missing = 0, methods = {};
-        rooms.forEach(function (r) {
-            var c = calcPlan(r, s), lv = roomLevel(r);
+    function renderPlanSummary() {
+        const sum = { 1: 0, 2: 0, 3: 0, 4: 0 }, cnt = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        let missing = 0;
+        planRooms.forEach(r => {
+            const c = calcPlan(r), lv = roomLevel(r);
             cnt[lv]++;
-            subs[lv] += r.sub;
-            methods[c.chosen] = (methods[c.chosen] || 0) + 1;
             if (c.chosenCost == null) missing++; else sum[lv] += c.chosenCost;
         });
-        return {
-            sum: sum, cnt: cnt, subs: subs, missing: missing, methods: methods,
-            total: sum[1] + sum[2] + sum[3] + sum[4]
-        };
+        const colors = { 1: "#b91c1c", 2: "#c2410c", 3: "#a16207", 4: "#475569" };
+        let html = "";
+        [1, 2, 3, 4].forEach(lv => {
+            html += `<div class="kpi-card"><h3>${PLAN_LEVEL_NAMES[lv]}</h3><div class="value" style="color:${colors[lv]}; font-size:1.4rem;">${baht(sum[lv])}</div><div class="sub-value">${cnt[lv]} จุด</div></div>`;
+        });
+        html += `<div class="kpi-card"><h3>งบรวมของวิธีที่เลือก <span style="font-size: 0.8rem; font-weight: 400; color: var(--warning-color);">(ยังไม่ใช่ราคาสุทธิ)</span></h3><div class="value" style="color: var(--primary-color); font-size:1.4rem;">${baht(sum[1] + sum[2] + sum[3] + sum[4])}</div><div class="sub-value">${missing ? `ยังไม่รวม ${missing} จุดที่ยังไม่ได้ระบุขนาดห้องหรือประเมินราคาไม่ได้` : "คำนวณจากทุกจุดที่มีข้อมูลแล้ว"}</div></div>`;
+        document.getElementById("plan-summary").innerHTML = html;
     }
 
-    var PlanCore = {
-        PLAN_SETTING_FIELDS: PLAN_SETTING_FIELDS,
-        PLAN_RULES: PLAN_RULES,
-        PLAN_LEVEL_NAMES: PLAN_LEVEL_NAMES,
-        PLAN_LEVEL_SHORT: PLAN_LEVEL_SHORT,
-        PLAN_LEVEL_COLORS: PLAN_LEVEL_COLORS,
-        PLAN_METHOD_NAMES: PLAN_METHOD_NAMES,
-        num: num, baht: baht, esc: esc,
-        defaultSettings: defaultSettings,
-        isReadyRow: isReadyRow,
-        subRooms: subRooms,
-        regColumns: regColumns,
-        registeredYears: registeredYears,
-        allRegYears: allRegYears,
-        buildPlanRoom: buildPlanRoom,
-        roomLevel: roomLevel,
-        roomReason: roomReason,
-        recommendMethod: recommendMethod,
-        calcPlan: calcPlan,
-        dashboardStats: dashboardStats,
-        planSummary: planSummary
+    function renderPlan() {
+        const order = planRooms.map((r, i) => i).sort((a, b) =>
+            roomLevel(planRooms[a]) - roomLevel(planRooms[b]) || planRooms[a].ruleIndex - planRooms[b].ruleIndex || a - b);
+        let html = "", lastLevel = 0, rank = 0;
+        order.forEach(i => {
+            const r = planRooms[i], d = r.saved, lv = roomLevel(r), rec = recommendMethod(r);
+            if (lv !== lastLevel) {
+                html += `<div class="level-header level-${lv}"><span>${PLAN_LEVEL_NAMES[lv]}</span><span>${planRooms.filter(x => roomLevel(x) === lv).length} จุด</span></div>`;
+                lastLevel = lv;
+            }
+            rank++;
+            if (!isEditMode) {
+                // --- โหมดแสดงผล (Read-only): สรุปข้อมูลเป็นข้อความ ไม่ให้มีช่องกรอก ---
+                let dims = [];
+                if (d.w && d.l) dims.push(`กว้าง ${d.w} × ยาว ${d.l} ม.`);
+                if (d.h) dims.push(`สูง ${d.h} ม.`);
+                if (d.area) dims.push(`พื้นที่ ${d.area} ตร.ม.`);
+                if (d.vol_m3) dims.push(`ปริมาตร ${d.vol_m3} ลบ.ม.`);
+                if (d.people) dims.push(`คนในห้อง ${d.people} คน`);
+                if (d.existingCadr) dims.push(`CADR เดิม ${d.existingCadr}`);
+                let dimText = dims.length > 0 ? dims.join(", ") : "(รอขนาดห้อง)";
+                let methodText = d.method ? PLAN_METHOD_NAMES[d.method] : `วิธีที่เหมาะสมที่สุด (${PLAN_METHOD_NAMES[rec]})`;
+                
+                let sizeBadge = dims.length > 0 ? "" : ' <span style="color: var(--danger-bg); font-size: 0.85rem; font-weight: normal;">(รอขนาดห้อง)</span>';
+
+                html += `<details class="plan-card">
+                    <summary class="plan-card-head" style="cursor: pointer; list-style: none;">
+                        <div><h4 style="color: var(--primary-color);">▼ ${rank}. ${esc(r.name)}${sizeBadge}</h4><span class="bld">${esc(r.building)}</span><div>${stateTags(r)}</div></div>
+                        <div><span style="font-size: 0.9rem; font-weight: 600; color: var(--secondary-color); padding: 4px 10px; background: var(--info-bg); border: 1px solid var(--border-color); border-radius: 4px;">${PLAN_LEVEL_NAMES[lv]}</span></div>
+                    </summary>
+                    <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px; font-size: 0.85rem; color: var(--secondary-color); line-height: 1.8;">
+                        <div style="color: #334155;"><strong>เหตุผลความเร่งด่วน:</strong> ${esc(roomReason(r))}</div>
+                        <div><strong>ข้อมูลห้องที่บันทึกไว้:</strong> ${esc(dimText)}</div>
+                        <div style="margin-bottom: 10px;"><strong>วิธีแก้ปัญหา:</strong> <span style="color: var(--primary-color); font-weight: 500;">${esc(methodText)}</span></div>
+                    </div>
+                    <div class="plan-result" id="plan-result-${i}"></div>
+                </details>`;
+            } else {
+                // --- โหมดแก้ไข (Edit): แสดงกล่อง Input เพื่อให้กรอกและบันทึกได้ ---
+                const hasSize = d.area || d.vol_m3 || (d.w && d.l);
+                const sizeBadge = hasSize ? "" : ' <span style="color: var(--danger-bg); font-size: 0.85rem; font-weight: normal;">(รอขนาดห้อง)</span>';
+                const f = (k, label, cls) => `<label class="${cls || ""}">${label}<input type="number" min="0" step="any" value="${esc(d[k])}" oninput="planInput(${i}, '${k}', this.value)"></label>`;
+                html += `<details class="plan-card">
+                    <summary class="plan-card-head" style="cursor: pointer; list-style: none;">
+                        <div><h4 style="color: var(--primary-color);">▼ ${rank}. ${esc(r.name)}${sizeBadge}</h4><span class="bld">${esc(r.building)}</span><div>${stateTags(r)}</div></div>
+                        <div onclick="event.stopPropagation();"><select onchange="planInput(${i}, 'level', this.value); renderPlan();">
+                            ${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === lv ? "selected" : ""}>${PLAN_LEVEL_NAMES[n]}</option>`).join("")}
+                        </select></div>
+                    </summary>
+                    <div class="dim-grid" style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                        <label class="wide" style="grid-column: 1 / -1;">เหตุผลของลำดับความเร่งด่วน<input type="text" value="${esc(roomReason(r))}" oninput="planInput(${i}, 'reason', this.value)"></label>
+                        ${f("w", "กว้าง (ม.)")}${f("l", "ยาว (ม.)")}${f("h", "สูง (ม.)")}${f("area", "หรือ ตร.ม.")}${f("vol_m3", "หรือ ลบ.ม.")}${f("people", "จำนวนคนในห้อง")}
+                        ${f("existingCadr", r.purCount > 0 ? `★ CADR เครื่องเดิมรวม (${r.purCount} เครื่อง)` : "CADR เครื่องเดิมรวม")}
+                        <label class="wide">วิธีที่เลือก<select onchange="planInput(${i}, 'method', this.value)">
+                            <option value="">วิธีที่เหมาะสมที่สุด (${PLAN_METHOD_NAMES[rec]})</option>
+                            ${Object.keys(PLAN_METHOD_NAMES).map(m => `<option value="${m}" ${d.method === m ? "selected" : ""}>${PLAN_METHOD_NAMES[m]}</option>`).join("")}
+                        </select></label>
+                    </div>
+                    <div class="plan-result" id="plan-result-${i}"></div>
+                    <div style="margin-top: 12px;"><button class="plan-btn" onclick="savePlanRoom(${i}, this)">บันทึกห้องนี้</button><span class="save-msg" id="plan-msg-${i}"></span></div>
+                </details>`;
+            }
+        });
+        document.getElementById("plan-list").innerHTML = html;
+        planRooms.forEach((r, i) => renderPlanResult(i));
+        renderPlanSummary();
+    }
+
+    function planInput(i, key, value) {
+        planRooms[i].saved[key] = value;
+        renderPlanResult(i);
+        renderPlanSummary();
+        const msg = document.getElementById("plan-msg-" + i);
+        if (msg) msg.innerText = "มีการแก้ไขที่ยังไม่ได้บันทึก";
+    }
+
+    function renderPlanSettings() {
+        document.getElementById("plan-settings-grid").innerHTML = PLAN_SETTING_FIELDS.map(f =>
+            `<label>${f[1]}<input type="number" min="0" step="any" value="${esc(planSettings[f[0]])}" oninput="planSettingInput('${f[0]}', this.value)" ${isEditMode ? "" : "disabled"}></label>`).join("");
+        
+        const btnSaveSettings = document.querySelector('button[onclick="savePlanSettings(this)"]');
+        if (btnSaveSettings) btnSaveSettings.style.display = isEditMode ? "inline-block" : "none";
+    }
+    function planSettingInput(key, value) {
+        const n = num(value);
+        if (n == null) return;
+        planSettings[key] = n;
+        planRooms.forEach((r, i) => renderPlanResult(i));
+        renderPlanSummary();
+    }
+
+    function localGet() { try { return JSON.parse(localStorage.getItem("cleanAirPlan") || "{}"); } catch (e) { return {}; } }
+    function localSet(obj) { try { localStorage.setItem("cleanAirPlan", JSON.stringify(obj)); return true; } catch (e) { return false; } }
+
+    async function planPost(payload) {
+        if (!isEditMode || !currentPasscode) {
+            throw new Error("กรุณากดปุ่มแก้ไขข้อมูลและใส่รหัสก่อน");
+        }
+        payload.passcode = currentPasscode;
+        
+        const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+        const json = await res.json();
+        if (!json.ok) {
+            if (json.error && json.error.includes("รหัส")) {
+                isEditMode = false;
+                currentPasscode = "";
+                alert("รหัส Passcode ไม่ถูกต้อง กรุณารีเฟรชหน้าเว็บแล้วลองใหม่");
+            }
+            throw new Error(json.error || "บันทึกไม่สำเร็จ");
+        }
+    }
+
+    async function savePlanRoom(i, btn) {
+        const r = planRooms[i], d = r.saved, msg = document.getElementById("plan-msg-" + i);
+        const row = { key: r.key, building: r.building, name: r.name, level: roomLevel(r), reason: roomReason(r), method: d.method || "", w: d.w || "", l: d.l || "", h: d.h || "", area: d.area || "", vol_m3: d.vol_m3 || "", existingCadr: d.existingCadr || "", people: d.people || "" };
+        btn.disabled = true; msg.innerText = "กำลังบันทึก...";
+        try {
+            if (planOnline) {
+                await planPost({ action: "saveRoom", row });
+                msg.innerText = "บันทึกลง Google Sheets แล้ว";
+            } else {
+                const store = localGet(); store.rows = store.rows || {}; store.rows[r.key] = row;
+                msg.innerText = localSet(store) ? "บันทึกในเบราว์เซอร์เครื่องนี้แล้ว (ยังไม่ได้เชื่อม Google Sheets)" : "บันทึกไม่สำเร็จ";
+            }
+        } catch (e) { msg.innerText = "บันทึกไม่สำเร็จ: " + e.message; }
+        btn.disabled = false;
+    }
+
+    async function savePlanSettings(btn) {
+        const msg = document.getElementById("plan-settings-msg");
+        btn.disabled = true; msg.innerText = "กำลังบันทึก...";
+        try {
+            if (planOnline) {
+                await planPost({ action: "saveSettings", settings: planSettings });
+                msg.innerText = "บันทึกลง Google Sheets แล้ว";
+            } else {
+                const store = localGet(); store.settings = planSettings;
+                msg.innerText = localSet(store) ? "บันทึกในเบราว์เซอร์เครื่องนี้แล้ว" : "บันทึกไม่สำเร็จ";
+            }
+        } catch (e) { msg.innerText = "บันทึกไม่สำเร็จ: " + e.message; }
+        btn.disabled = false;
+    }
+
+    async function initPlan(data) {
+        // กรองห้องที่เป็น Positive Pressure ออกจากแผนปรับปรุงและงบเลย
+        planRooms = data.map(buildPlanRoom).filter(r => r.pressure !== "positive");
+        planSettings = {};
+        PLAN_SETTING_FIELDS.forEach(f => planSettings[f[0]] = f[2]);
+
+        const banner = document.getElementById("plan-banner");
+        let stored = { rows: {}, settings: {} };
+        if (APPS_SCRIPT_URL) {
+            try {
+                // เติม ?t=เวลาปัจจุบัน เพื่อป้องกัน Cache และใส่คำสั่งบังคับโหลดใหม่
+                const res = await fetch(APPS_SCRIPT_URL + "?t=" + new Date().getTime(), { cache: "no-store", redirect: "follow" });
+                const json = await res.json();
+                if (!json.ok) throw new Error(json.error);
+                stored = json; planOnline = true;
+                banner.className = "plan-banner ok";
+                banner.innerText = "เชื่อมต่อ Google Sheets แล้ว ข้อมูลที่บันทึกจะอยู่ในแท็บ \"แผนปรับปรุง\" ของไฟล์ต้นฉบับ";
+            } catch (e) {
+                stored = localGet();
+                banner.innerText = "เชื่อมต่อ Google Sheets ไม่สำเร็จ ข้อมูลที่บันทึกจะอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น";
+            }
+        } else {
+            stored = localGet();
+            banner.innerText = "ยังไม่ได้เชื่อมต่อ Google Sheets ข้อมูลที่บันทึกจะอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น";
+        }
+
+        const rows = stored.rows || {};
+        planRooms.forEach(r => { if (rows[r.key]) r.saved = Object.assign({}, rows[r.key]); });
+        Object.keys(stored.settings || {}).forEach(k => { const n = num(stored.settings[k]); if (n != null && k in planSettings) planSettings[k] = n; });
+
+        renderPlanSettings();
+        renderPlan();
+    }
+
+    window.onload = function() {
+        loadData();
+        loadPM25Data();
     };
+</script>
 
-    root.PlanCore = PlanCore;
-    if (typeof module !== "undefined" && module.exports) module.exports = PlanCore;
-
-})(typeof globalThis !== "undefined" ? globalThis : this);
+</body>
+</html>
