@@ -636,19 +636,29 @@
               </p>
             </div>
 
-            <!-- Copy Summary Button -->
-            <button type="button" onclick="copyBudgetSummary()"
-              class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-              </svg>
-              <span>คัดลอกสรุปแผนและงบประมาณ</span>
-            </button>
+            <!-- Export Summary Buttons: PNG (Primary) & Text (Secondary) -->
+            <div class="space-y-2">
+              <button id="btnExportPng" type="button" onclick="openBudgetSummaryPng()"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-brand-700 hover:bg-brand-800 disabled:opacity-60 disabled:cursor-wait text-white shadow-sm transition cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>บันทึกสรุปเป็นรูปภาพ (PNG)</span>
+              </button>
+
+              <button type="button" onclick="copyBudgetSummary()"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 transition cursor-pointer">
+                <svg class="w-4 h-4 shrink-0 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+                <span>คัดลอกเป็นข้อความ (Text)</span>
+              </button>
+            </div>
 
             <!-- Warning & Price Disclaimer Notes -->
             <div class="rounded-xl bg-amber-50/90 border border-amber-200 p-3 text-[11px] text-amber-950 space-y-1.5 leading-relaxed">
               <p>
-                <strong>เตือนก่อนปิดหน้านี้:</strong> กรุณากดคัดลอกแล้วรีบนำไป<strong>วาง (Paste)</strong> เก็บไว้ก่อนปิดหน้านี้ (เช่น วางใน LINE, Note หรือเอกสาร) หากปิดหรือรีเฟรชหน้าเว็บ แผนที่ปรับไว้จะหายและกลับไปเป็นค่าเริ่มต้น
+                <strong>เตือนก่อนปิดหน้านี้:</strong> กดบันทึกเป็นรูปภาพ <strong>PNG</strong> เก็บไว้ในเครื่อง (หรือหากคัดลอกข้อความ กรุณารีบนำไป<strong>วาง (Paste)</strong> เก็บไว้ใน LINE, Note หรือเอกสาร) หากปิดหรือรีเฟรชหน้าเว็บ แผนที่ปรับไว้จะหายและกลับไปเป็นค่าเริ่มต้น
               </p>
               <p class="pt-1.5 border-t border-amber-200/80">
                 <strong>หมายเหตุราคา:</strong> ราคาอุปกรณ์และงบประมาณที่แสดงเป็นเพียงราคาประมาณการเบื้องต้นเท่านั้น ไม่ใช่ราคาจัดซื้อจริง
@@ -776,6 +786,55 @@
         </button>
       </div>
       <div id="detailBody" class="p-5 space-y-4 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SUMMARY PNG PREVIEW & DOWNLOAD ==================== -->
+  <div id="summaryImageModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="closeModalOnBackdrop(event, 'summaryImageModal')">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-start justify-between gap-3 bg-white shrink-0">
+        <div class="min-w-0">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">พรีวิวรูปภาพสรุปแผนและงบประมาณ (PNG)</h3>
+          <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
+            กดปุ่ม <strong>ดาวน์โหลดไฟล์ PNG</strong> ด้านล่าง หรือบนมือถือ/iPad สามารถ<strong>กดค้างที่รูปภาพเพื่อบันทึก</strong>ลงอัลบั้มได้ทันที
+          </p>
+        </div>
+        <button type="button" onclick="closeModal('summaryImageModal')"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer shrink-0" aria-label="ปิดหน้าต่าง">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll bg-slate-100 p-3 sm:p-4 flex items-start justify-center">
+        <img id="summaryPngPreviewImg" alt="สรุปแผนปรับปรุงและประมาณการงบประมาณห้องปลอดฝุ่น 2569"
+          class="w-full max-w-full h-auto rounded-xl border border-slate-200 shadow-md bg-white" />
+      </div>
+
+      <div class="px-4 sm:px-5 py-3.5 border-t border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 shrink-0">
+        <span id="summaryPngMeta" class="text-[11px] text-slate-500">ความละเอียดสูง • ตัวอักษรคมชัดพร้อมส่ง LINE</span>
+        <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+          <button id="btnShareSummaryPng" type="button" onclick="shareSummaryPng()"
+            class="hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span>แชร์รูปภาพ</span>
+          </button>
+          <button type="button" onclick="downloadSummaryPng()"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-brand-700 hover:bg-brand-800 text-white shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>ดาวน์โหลดไฟล์ PNG</span>
+          </button>
+          <button type="button" onclick="closeModal('summaryImageModal')"
+            class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+            ปิด
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2792,6 +2851,728 @@
     }
 
     // =========================================================================
+    // 12B. PNG SUMMARY IMAGE GENERATOR (PURE CANVAS 2D • NO EXTERNAL LIB)
+    // =========================================================================
+    let lastSummaryPngDataUrl = '';
+    let lastSummaryPngBlob = null;
+    let lastSummaryPngFilename = 'clean-air-plan-2569.png';
+
+    // พาเลตสีสำหรับวาดบน Canvas ให้ตรงกับ Light Theme ของแดชบอร์ด
+    const PNG_VULN_COLORS = {
+      1: { bg: '#fff1f2', border: '#fda4af', text: '#881337', pillBg: '#fecdd3', pillText: '#881337', dot: '#f43f5e', label: 'ระดับ 1 วิกฤต/IPD' },
+      2: { bg: '#fff7ed', border: '#fdba74', text: '#7c2d12', pillBg: '#fed7aa', pillText: '#7c2d12', dot: '#f97316', label: 'ระดับ 2 กลุ่มเสี่ยง' },
+      3: { bg: '#fefce8', border: '#fde047', text: '#713f12', pillBg: '#fef08a', pillText: '#713f12', dot: '#facc15', label: 'ระดับ 3 ทั่วไป/มลพิษ' },
+      4: { bg: '#f0f9ff', border: '#7dd3fc', text: '#0c4a6e', pillBg: '#bae6fd', pillText: '#0c4a6e', dot: '#0ea5e9', label: 'ระดับ 4 สำนักงาน' }
+    };
+
+    const PNG_BOX_COLORS = {
+      purifier: { bodyBg: '#ffffff', headerBg: '#f0fdfa', border: '#5eead4', headerLine: '#99f6e4', title: '#134e4a', pillBg: '#ccfbf1', pillBorder: '#99f6e4', pillText: '#134e4a', dashed: false },
+      diy_pos: { bodyBg: '#ffffff', headerBg: '#fff7ed', border: '#fdba74', headerLine: '#fed7aa', title: '#7c2d12', pillBg: '#ffedd5', pillBorder: '#fdba74', pillText: '#7c2d12', dashed: false },
+      hepa_ac: { bodyBg: '#ffffff', headerBg: '#f0f9ff', border: '#7dd3fc', headerLine: '#bae6fd', title: '#0c4a6e', pillBg: '#e0f2fe', pillBorder: '#7dd3fc', pillText: '#0c4a6e', dashed: false },
+      defer: { bodyBg: '#f8fafc', headerBg: '#f1f5f9', border: '#cbd5e1', headerLine: '#e2e8f0', title: '#334155', pillBg: '#e2e8f0', pillBorder: '#cbd5e1', pillText: '#334155', dashed: true }
+    };
+
+    // วาดกรอบสี่เหลี่ยมมุมมนแบบรองรับทุกเบราว์เซอร์ (ไม่พึ่ง ctx.roundRect)
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    // ตัดข้อความให้พอดีความกว้างสูงสุดพร้อมใส่ ... หากยาวเกิน
+    function truncateCanvasText(ctx, text, maxWidth) {
+      const str = String(text || '');
+      if (ctx.measureText(str).width <= maxWidth) return str;
+      const ellipsis = '…';
+      let cut = str;
+      while (cut.length > 0 && ctx.measureText(cut + ellipsis).width > maxWidth) {
+        cut = cut.slice(0, -1);
+      }
+      return cut + ellipsis;
+    }
+
+    // รูปแบบวันเวลาภาษาไทยสำหรับหัวภาพและชื่อไฟล์
+    function getPngTimestampInfo() {
+      const now = new Date();
+      const dateText = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+      const timeText = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      const pad = (n) => String(n).padStart(2, '0');
+      const fileStamp = `${now.getFullYear() + 543}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+      return { display: `${dateText} • ${timeText} น.`, fileStamp };
+    }
+
+    // ตรวจสอบว่ามีการกรองข้อมูลในหน้าแผนปรับปรุงอยู่หรือไม่
+    function hasPriorityActiveFilter() {
+      const f = state.tabFilters.priority || createDefaultFilter();
+      return Boolean((f.search && f.search.trim()) || f.building !== 'ALL' || f.action !== 'ALL' || f.vuln !== 'ALL' || f.reg !== 'ALL');
+    }
+
+    // สร้าง Canvas สรุปแผนปรับปรุงและงบประมาณทั้งหมด (2-pass layout ไม่ตกขอบ)
+    function renderBudgetSummaryCanvas(upgradeList) {
+      const FONT_FAMILY = '"Chakra Petch", sans-serif';
+      const W = 1200;
+      const PAD_X = 36;
+      const CONTENT_W = W - PAD_X * 2;
+      const GAP_SECTION = 20;
+
+      // สรุปยอดรวมและจัดกลุ่มห้องตามทั้ง 4 กรอบ
+      const grouped = { purifier: [], diy_pos: [], hepa_ac: [], defer: [] };
+      const byUrgency = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      let pQty = 0, dQty = 0, hQty = 0, activeRooms = 0, deferRooms = 0;
+
+      upgradeList.forEach(r => {
+        const assign = getRoomAssignment(r);
+        const m = grouped[assign.method] ? assign.method : 'purifier';
+        grouped[m].push(r);
+        const u = r.subRoomCount || 1;
+        if (m === 'defer') {
+          deferRooms += u;
+        } else {
+          activeRooms += u;
+          const q = getEffectiveQty(r, m);
+          if (m === 'purifier') pQty += q;
+          else if (m === 'diy_pos') dQty += q;
+          else if (m === 'hepa_ac') hQty += q;
+          byUrgency[r.vulnLevel] += getRoomCostForMethod(r, m);
+        }
+      });
+
+      const pCost = pQty * state.unitPrices.purifier;
+      const dCost = dQty * state.unitPrices.diy_pos;
+      const hCost = hQty * state.unitPrices.hepa_ac;
+      const grandTotal = pCost + dCost + hCost;
+      const hasCustomAny = upgradeList.some(r => isCustomQtyUsed(r, getRoomAssignment(r).method));
+      const tsInfo = getPngTimestampInfo();
+      const isFiltered = hasPriorityActiveFilter();
+
+      // Canvas ชั่วคราวสำหรับวัดความกว้างข้อความก่อนกำหนดความสูงจริง
+      const measureCanvas = document.createElement('canvas');
+      const mCtx = measureCanvas.getContext('2d');
+
+      // ----- PASS 1: คำนวณตำแหน่งและขนาดทุกองค์ประกอบ -----
+      let curY = 32;
+
+      const headerRect = { x: PAD_X, y: curY, w: CONTENT_W, h: 118 };
+      curY += headerRect.h + GAP_SECTION;
+
+      const kpiGap = 18;
+      const kpiLeftW = 410;
+      const kpiRightW = CONTENT_W - kpiLeftW - kpiGap;
+      const kpiH = 176;
+      const kpiLeftRect = { x: PAD_X, y: curY, w: kpiLeftW, h: kpiH };
+      const kpiRightRect = { x: PAD_X + kpiLeftW + kpiGap, y: curY, w: kpiRightW, h: kpiH };
+      curY += kpiH + 16;
+
+      const urgencyRect = { x: PAD_X, y: curY, w: CONTENT_W, h: 92 };
+      curY += urgencyRect.h + 14;
+
+      const legendRect = { x: PAD_X, y: curY, w: CONTENT_W, h: 38 };
+      curY += legendRect.h + 14;
+
+      // คำนวณการจัดวางป้ายห้องในทั้ง 4 กรอบ
+      const boxLayouts = BOARD_METHODS.map(m => {
+        const items = grouped[m.key].sort(compareRoomUrgency);
+        const boxRooms = sumRooms(items);
+        let boxQtySum = 0;
+        let boxCostSum = 0;
+        items.forEach(r => {
+          boxQtySum += getEffectiveQty(r, m.key);
+          boxCostSum += getRoomCostForMethod(r, m.key);
+        });
+
+        const statText = m.key === 'defer'
+          ? `${formatNumber(boxRooms)} ห้อง • 0 ฿`
+          : `${formatNumber(boxRooms)} ห้อง • รวม ${formatNumber(boxQtySum)} ${m.unitLabel} • ${formatNumber(boxCostSum)} ฿`;
+
+        const boxHeaderH = 62;
+        const boxPadX = 18;
+        const boxPadY = 16;
+        const chipH = 34;
+        const chipGapX = 8;
+        const chipGapY = 8;
+        const innerW = CONTENT_W - boxPadX * 2;
+
+        let chipX = boxPadX;
+        let chipY = boxHeaderH + boxPadY;
+        const chipLayouts = [];
+
+        items.forEach(r => {
+          const u = r.subRoomCount || 1;
+          const qty = getEffectiveQty(r, m.key);
+          const isCustom = isCustomQtyUsed(r, m.key);
+          const bracketText = m.key === 'defer' ? `(${u} ห้อง)` : `(${formatNumber(qty)}${isCustom ? '*' : ''})`;
+
+          const nBadgeW = r.hasNegative ? 20 : 0;
+          const nGap = r.hasNegative ? 6 : 0;
+
+          mCtx.font = `700 12px ${FONT_FAMILY}`;
+          const qtyPillW = Math.ceil(mCtx.measureText(bracketText).width) + 12;
+
+          mCtx.font = `600 13.5px ${FONT_FAMILY}`;
+          const sidePad = 11;
+          const qtyGap = 6;
+          const maxRoomTextW = Math.max(80, innerW - sidePad * 2 - nBadgeW - nGap - qtyGap - qtyPillW);
+          const displayRoom = truncateCanvasText(mCtx, r.room, maxRoomTextW);
+          const roomTextW = Math.ceil(mCtx.measureText(displayRoom).width);
+
+          const chipW = Math.min(innerW, sidePad * 2 + nBadgeW + nGap + roomTextW + qtyGap + qtyPillW);
+
+          if (chipX > boxPadX && chipX + chipW > boxPadX + innerW) {
+            chipX = boxPadX;
+            chipY += chipH + chipGapY;
+          }
+
+          chipLayouts.push({
+            r,
+            relX: chipX,
+            relY: chipY,
+            w: chipW,
+            h: chipH,
+            nBadgeW,
+            nGap,
+            displayRoom,
+            roomTextW,
+            qtyGap,
+            bracketText,
+            qtyPillW,
+            sidePad
+          });
+
+          chipX += chipW + chipGapX;
+        });
+
+        const bodyH = chipLayouts.length > 0
+          ? (chipY - boxHeaderH + chipH + boxPadY)
+          : 58;
+        const totalBoxH = boxHeaderH + bodyH;
+        const layout = { m, statText, boxY: curY, boxH: totalBoxH, boxHeaderH, chipLayouts };
+        curY += totalBoxH + 16;
+        return layout;
+      });
+
+      const footerRect = { x: PAD_X, y: curY, w: CONTENT_W, h: 66 };
+      curY += footerRect.h + 32;
+
+      const totalH = curY;
+
+      // ----- PASS 2: สร้าง Canvas และวาดภาพความละเอียดสูง (จำกัดขนาดปลอดภัยสำหรับ iOS Safari) -----
+      const maxCanvasPixels = 14000000;
+      const scale = Math.min(2, Math.sqrt(maxCanvasPixels / (W * totalH)));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(W * scale);
+      canvas.height = Math.floor(totalH * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // พื้นหลังภาพโทนสว่างชัดเจน
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, W, totalH);
+
+      // 1) Header Card
+      const headerGrad = ctx.createLinearGradient(headerRect.x, headerRect.y, headerRect.x + headerRect.w, headerRect.y + headerRect.h);
+      headerGrad.addColorStop(0, '#134e4a');
+      headerGrad.addColorStop(1, '#0f766e');
+      drawRoundRect(ctx, headerRect.x, headerRect.y, headerRect.w, headerRect.h, 20);
+      ctx.fillStyle = headerGrad;
+      ctx.fill();
+
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 28px ${FONT_FAMILY}`;
+      ctx.fillText('สรุปแผนปรับปรุงและประมาณการงบประมาณห้องปลอดฝุ่น 2569', headerRect.x + 28, headerRect.y + 44);
+
+      ctx.fillStyle = '#ccfbf1';
+      ctx.font = `500 15px ${FONT_FAMILY}`;
+      ctx.fillText(
+        `เกณฑ์คำนวณ: ${state.cadr.ach} ACH  •  เครื่องฟอกอ้างอิง ${state.cadr.unitCadr} CADR  •  DIY Positive NARIT ${DIY_POS_CADR} ลบ.ม./ชม.`,
+        headerRect.x + 28,
+        headerRect.y + 82
+      );
+
+      // ป้ายวันที่-เวลา มุมขวาบน Header
+      ctx.font = `600 13px ${FONT_FAMILY}`;
+      const tsText = `ข้อมูล ณ ${tsInfo.display}`;
+      const tsW = Math.ceil(ctx.measureText(tsText).width) + 28;
+      const tsX = headerRect.x + headerRect.w - tsW - 24;
+      const tsY = headerRect.y + (isFiltered ? 28 : 42);
+      drawRoundRect(ctx, tsX, tsY, tsW, 34, 17);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(tsText, tsX + tsW / 2, tsY + 17);
+
+      if (isFiltered) {
+        const fltText = 'แสดงเฉพาะรายการที่กรอง';
+        ctx.font = `700 12px ${FONT_FAMILY}`;
+        const fltW = Math.ceil(ctx.measureText(fltText).width) + 24;
+        const fltX = headerRect.x + headerRect.w - fltW - 24;
+        const fltY = tsY + 42;
+        drawRoundRect(ctx, fltX, fltY, fltW, 28, 14);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fill();
+        ctx.fillStyle = '#92400e';
+        ctx.fillText(fltText, fltX + fltW / 2, fltY + 14);
+      }
+
+      // 2) KPI Left Card (Grand Total)
+      drawRoundRect(ctx, kpiLeftRect.x, kpiLeftRect.y, kpiLeftRect.w, kpiLeftRect.h, 18);
+      ctx.fillStyle = '#134e4a';
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#99f6e4';
+      ctx.font = `600 15px ${FONT_FAMILY}`;
+      ctx.fillText('ประมาณการงบประมาณรวมทั้งสิ้น', kpiLeftRect.x + 26, kpiLeftRect.y + 40);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 44px ${FONT_FAMILY}`;
+      const totalStr = formatNumber(grandTotal);
+      ctx.fillText(totalStr, kpiLeftRect.x + 26, kpiLeftRect.y + 92);
+      const totalNumW = ctx.measureText(totalStr).width;
+      ctx.fillStyle = '#99f6e4';
+      ctx.font = `600 18px ${FONT_FAMILY}`;
+      ctx.fillText('บาท', kpiLeftRect.x + 26 + totalNumW + 10, kpiLeftRect.y + 99);
+
+      ctx.fillStyle = '#ccfbf1';
+      ctx.font = `500 14px ${FONT_FAMILY}`;
+      ctx.fillText(
+        `จัดสรรงบแล้ว ${formatNumber(activeRooms)} ห้อง  •  ชะลอไว้ ${formatNumber(deferRooms)} ห้อง`,
+        kpiLeftRect.x + 26,
+        kpiLeftRect.y + 144
+      );
+
+      // 3) KPI Right Card (Equipment Breakdown)
+      drawRoundRect(ctx, kpiRightRect.x, kpiRightRect.y, kpiRightRect.w, kpiRightRect.h, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = `700 16px ${FONT_FAMILY}`;
+      ctx.fillText('สรุปรายการอุปกรณ์และประมาณการ', kpiRightRect.x + 24, kpiRightRect.y + 30);
+
+      const equipRows = [
+        { label: '1. เครื่องฟอกอากาศ', qty: `${formatNumber(pQty)} เครื่อง × ${formatNumber(state.unitPrices.purifier)} ฿`, cost: `${formatNumber(pCost)} ฿`, color: '#0f766e' },
+        { label: '2. DIY Positive (NARIT)', qty: `${formatNumber(dQty)} ชุด × ${formatNumber(state.unitPrices.diy_pos)} ฿`, cost: `${formatNumber(dCost)} ฿`, color: '#c2410c' },
+        { label: '3. ติดแผ่น HEPA ที่แอร์', qty: `${formatNumber(hQty)} ห้อง × ${formatNumber(state.unitPrices.hepa_ac)} ฿`, cost: `${formatNumber(hCost)} ฿`, color: '#0369a1' },
+        { label: '4. ชะลอไว้ก่อน (ยังไม่จัดสรรงบ)', qty: `${formatNumber(deferRooms)} ห้อง`, cost: '0 ฿', color: '#64748b' }
+      ];
+
+      equipRows.forEach((row, idx) => {
+        const ry = kpiRightRect.y + 62 + idx * 29;
+        if (idx > 0) {
+          ctx.beginPath();
+          ctx.moveTo(kpiRightRect.x + 24, ry - 14.5);
+          ctx.lineTo(kpiRightRect.x + kpiRightRect.w - 24, ry - 14.5);
+          ctx.strokeStyle = '#f1f5f9';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(kpiRightRect.x + 30, ry, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = row.color;
+        ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#334155';
+        ctx.font = `600 13.5px ${FONT_FAMILY}`;
+        ctx.fillText(row.label, kpiRightRect.x + 42, ry);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#64748b';
+        ctx.font = `500 13px ${FONT_FAMILY}`;
+        ctx.fillText(row.qty, kpiRightRect.x + kpiRightRect.w - 150, ry);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `700 14px ${FONT_FAMILY}`;
+        ctx.fillText(row.cost, kpiRightRect.x + kpiRightRect.w - 24, ry);
+      });
+
+      // 4) Urgency Budget Breakdown Card
+      drawRoundRect(ctx, urgencyRect.x, urgencyRect.y, urgencyRect.w, urgencyRect.h, 16);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#334155';
+      ctx.font = `700 14px ${FONT_FAMILY}`;
+      ctx.fillText('งบประมาณแยกตามระดับความเร่งด่วน (1 → 4)', urgencyRect.x + 22, urgencyRect.y + 24);
+
+      const colGap = 14;
+      const colW = (urgencyRect.w - 44 - colGap * 3) / 4;
+      [1, 2, 3, 4].forEach((lvl, i) => {
+        const c = PNG_VULN_COLORS[lvl];
+        const cx = urgencyRect.x + 22 + i * (colW + colGap);
+        const cy = urgencyRect.y + 42;
+        const pct = grandTotal > 0 ? Math.round((byUrgency[lvl] / grandTotal) * 100) : 0;
+
+        drawRoundRect(ctx, cx, cy, colW, 38, 10);
+        ctx.fillStyle = c.bg;
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = c.border;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx + 14, cy + 19, 5, 0, Math.PI * 2);
+        ctx.fillStyle = c.dot;
+        ctx.fill();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = c.text;
+        ctx.font = `600 12.5px ${FONT_FAMILY}`;
+        ctx.fillText(c.label, cx + 25, cy + 19);
+
+        ctx.textAlign = 'right';
+        ctx.font = `700 13px ${FONT_FAMILY}`;
+        ctx.fillText(`${formatNumber(byUrgency[lvl])} ฿ (${pct}%)`, cx + colW - 12, cy + 19);
+      });
+
+      // 5) Room Chip Legend Row
+      ctx.textAlign = 'left';
+      let lgX = legendRect.x + 6;
+      const lgMidY = legendRect.y + legendRect.h / 2;
+      ctx.fillStyle = '#64748b';
+      ctx.font = `700 12.5px ${FONT_FAMILY}`;
+      ctx.fillText('สัญลักษณ์บนป้ายห้อง:', lgX, lgMidY);
+      lgX += ctx.measureText('สัญลักษณ์บนป้ายห้อง:').width + 12;
+
+      [1, 2, 3, 4].forEach(lvl => {
+        const c = PNG_VULN_COLORS[lvl];
+        ctx.font = `600 12px ${FONT_FAMILY}`;
+        const tw = Math.ceil(ctx.measureText(c.label).width);
+        const pw = tw + 28;
+        drawRoundRect(ctx, lgX, lgMidY - 12, pw, 24, 8);
+        ctx.fillStyle = c.bg;
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = c.border;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(lgX + 12, lgMidY, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = c.dot;
+        ctx.fill();
+
+        ctx.fillStyle = c.text;
+        ctx.fillText(c.label, lgX + 21, lgMidY);
+        lgX += pw + 8;
+      });
+
+      // ป้าย N ในแถบคำอธิบาย
+      drawRoundRect(ctx, lgX + 4, lgMidY - 10, 20, 20, 5);
+      ctx.fillStyle = '#f3e8ff';
+      ctx.fill();
+      ctx.strokeStyle = '#d8b4fe';
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#7e22ce';
+      ctx.font = `700 12px ${FONT_FAMILY}`;
+      ctx.fillText('N', lgX + 14, lgMidY);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#6b21a8';
+      ctx.font = `600 12px ${FONT_FAMILY}`;
+      const nDesc = '= ห้อง Negative Pressure';
+      ctx.fillText(nDesc, lgX + 30, lgMidY);
+      lgX += 30 + ctx.measureText(nDesc).width + 16;
+
+      if (hasCustomAny) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = `500 12px ${FONT_FAMILY}`;
+        ctx.fillText('* = ปรับจำนวนอุปกรณ์เอง', lgX, lgMidY);
+      }
+
+      // 6) 4 Method Group Boxes & Room Chips
+      boxLayouts.forEach(layout => {
+        const { m, statText, boxY, boxH, boxHeaderH, chipLayouts } = layout;
+        const bc = PNG_BOX_COLORS[m.key];
+
+        // กรอบหลัก
+        ctx.save();
+        drawRoundRect(ctx, PAD_X, boxY, CONTENT_W, boxH, 18);
+        ctx.fillStyle = bc.bodyBg;
+        ctx.fill();
+        ctx.restore();
+
+        // พื้นหลังส่วนหัวกรอบ (ตัดมุมบนให้โค้งพอดีกับกรอบนอก)
+        ctx.save();
+        drawRoundRect(ctx, PAD_X, boxY, CONTENT_W, boxH, 18);
+        ctx.clip();
+        ctx.fillStyle = bc.headerBg;
+        ctx.fillRect(PAD_X, boxY, CONTENT_W, boxHeaderH);
+        ctx.beginPath();
+        ctx.moveTo(PAD_X, boxY + boxHeaderH);
+        ctx.lineTo(PAD_X + CONTENT_W, boxY + boxHeaderH);
+        ctx.strokeStyle = bc.headerLine;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+
+        // เส้นขอบรอบนอก
+        ctx.save();
+        drawRoundRect(ctx, PAD_X, boxY, CONTENT_W, boxH, 18);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = bc.border;
+        if (bc.dashed) ctx.setLineDash([9, 6]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // ข้อความหัวกรอบ
+        ctx.textAlign = 'left';
+        ctx.fillStyle = bc.title;
+        ctx.font = `700 18px ${FONT_FAMILY}`;
+        ctx.fillText(m.title, PAD_X + 20, boxY + 23);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = `500 12.5px ${FONT_FAMILY}`;
+        ctx.fillText(m.subtitle, PAD_X + 20, boxY + 45);
+
+        // ป้ายสรุปยอดด้านขวาหัวกรอบ
+        ctx.font = `700 13px ${FONT_FAMILY}`;
+        const statPillW = Math.ceil(ctx.measureText(statText).width) + 26;
+        const statPillX = PAD_X + CONTENT_W - statPillW - 20;
+        const statPillY = boxY + (boxHeaderH - 32) / 2;
+        drawRoundRect(ctx, statPillX, statPillY, statPillW, 32, 10);
+        ctx.fillStyle = bc.pillBg;
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = bc.pillBorder;
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = bc.pillText;
+        ctx.fillText(statText, statPillX + statPillW / 2, statPillY + 16);
+
+        // ป้ายห้องภายในกรอบ
+        if (chipLayouts.length === 0) {
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = `500 13.5px ${FONT_FAMILY}`;
+          ctx.fillText('ไม่มีห้องในกลุ่มนี้', PAD_X + CONTENT_W / 2, boxY + boxHeaderH + 29);
+        } else {
+          chipLayouts.forEach(cl => {
+            const c = PNG_VULN_COLORS[cl.r.vulnLevel];
+            const x = PAD_X + cl.relX;
+            const y = boxY + cl.relY;
+            const midY = y + cl.h / 2;
+
+            drawRoundRect(ctx, x, y, cl.w, cl.h, 10);
+            ctx.fillStyle = c.bg;
+            ctx.fill();
+            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = c.border;
+            ctx.stroke();
+
+            let cursorX = x + cl.sidePad;
+
+            if (cl.r.hasNegative) {
+              drawRoundRect(ctx, cursorX, midY - 9.5, cl.nBadgeW, 19, 5);
+              ctx.fillStyle = '#f3e8ff';
+              ctx.fill();
+              ctx.lineWidth = 1;
+              ctx.strokeStyle = '#d8b4fe';
+              ctx.stroke();
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#7e22ce';
+              ctx.font = `700 11.5px ${FONT_FAMILY}`;
+              ctx.fillText('N', cursorX + cl.nBadgeW / 2, midY);
+              cursorX += cl.nBadgeW + cl.nGap;
+            }
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = c.text;
+            ctx.font = `600 13.5px ${FONT_FAMILY}`;
+            ctx.fillText(cl.displayRoom, cursorX, midY);
+            cursorX += cl.roomTextW + cl.qtyGap;
+
+            drawRoundRect(ctx, cursorX, midY - 10, cl.qtyPillW, 20, 6);
+            ctx.fillStyle = c.pillBg;
+            ctx.fill();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = c.pillText;
+            ctx.font = `700 12px ${FONT_FAMILY}`;
+            ctx.fillText(cl.bracketText, cursorX + cl.qtyPillW / 2, midY);
+          });
+        }
+      });
+
+      // 7) Footer Disclaimer (หมายเหตุราคา)
+      drawRoundRect(ctx, footerRect.x, footerRect.y, footerRect.w, footerRect.h, 14);
+      ctx.fillStyle = '#fffbeb';
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = '#fde68a';
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#78350f';
+      ctx.font = `700 13.5px ${FONT_FAMILY}`;
+      ctx.fillText('หมายเหตุราคา:', footerRect.x + 20, footerRect.y + 23);
+      ctx.font = `500 13px ${FONT_FAMILY}`;
+      ctx.fillText(
+        'ราคาอุปกรณ์และงบประมาณที่แสดงเป็นเพียงราคาประมาณการเบื้องต้นเท่านั้น ไม่ใช่ราคาจัดซื้อจริง',
+        footerRect.x + 114,
+        footerRect.y + 23
+      );
+
+      ctx.fillStyle = '#92400e';
+      ctx.font = `500 12px ${FONT_FAMILY}`;
+      ctx.fillText(
+        `แดชบอร์ดข้อมูลห้องปลอดฝุ่น 2569  •  สรุปข้อมูลเมื่อ ${tsInfo.display}`,
+        footerRect.x + 20,
+        footerRect.y + 46
+      );
+
+      return { canvas, tsInfo };
+    }
+
+    // สร้างและเปิดหน้าต่างพรีวิวรูปภาพ PNG
+    async function openBudgetSummaryPng() {
+      if (!state.records || state.records.length === 0) {
+        showToast('ยังไม่มีข้อมูลห้องสำหรับสร้างรูปภาพ', 'error');
+        return;
+      }
+
+      const upgradeList = getTabFilteredRecords('priority')
+        .filter(r => r.needsUpgrade)
+        .sort(compareRoomUrgency);
+
+      if (upgradeList.length === 0) {
+        showToast('ไม่พบห้องที่ต้องปรับปรุงตามตัวกรองปัจจุบัน', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnExportPng');
+      const prevBtnHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<span class="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin shrink-0"></span><span>กำลังสร้างรูปภาพ...</span>`;
+      }
+
+      try {
+        // รอฟอนต์ Chakra Petch โหลดให้เสร็จ (จำกัดเวลารอไม่เกิน 1.5 วินาทีเพื่อกันค้าง)
+        if (document.fonts && document.fonts.ready) {
+          await Promise.race([
+            document.fonts.ready,
+            new Promise(resolve => setTimeout(resolve, 1500))
+          ]);
+        }
+
+        const { canvas, tsInfo } = renderBudgetSummaryCanvas(upgradeList);
+        lastSummaryPngFilename = `สรุปแผนห้องปลอดฝุ่น-2569-${tsInfo.fileStamp}.png`;
+        lastSummaryPngDataUrl = canvas.toDataURL('image/png');
+        lastSummaryPngBlob = await new Promise(resolve => {
+          try {
+            canvas.toBlob(b => resolve(b || null), 'image/png');
+          } catch (e) {
+            resolve(null);
+          }
+        });
+
+        const imgEl = document.getElementById('summaryPngPreviewImg');
+        if (imgEl) imgEl.src = lastSummaryPngDataUrl;
+
+        const metaEl = document.getElementById('summaryPngMeta');
+        if (metaEl) {
+          const kb = lastSummaryPngBlob ? Math.round(lastSummaryPngBlob.size / 1024) : 0;
+          metaEl.textContent = `ไฟล์ PNG • ${canvas.width} × ${canvas.height} px${kb > 0 ? ` (~${formatNumber(kb)} KB)` : ''}`;
+        }
+
+        // แสดงปุ่มแชร์รูปภาพเฉพาะอุปกรณ์ที่รองรับ (เช่น มือถือ / iPad)
+        const shareBtn = document.getElementById('btnShareSummaryPng');
+        if (shareBtn) {
+          let canShareFile = false;
+          try {
+            if (lastSummaryPngBlob && navigator.share && navigator.canShare && typeof File === 'function') {
+              const testFile = new File([lastSummaryPngBlob], lastSummaryPngFilename, { type: 'image/png' });
+              canShareFile = Boolean(navigator.canShare({ files: [testFile] }));
+            }
+          } catch (e) {
+            canShareFile = false;
+          }
+          shareBtn.classList.toggle('hidden', !canShareFile);
+        }
+
+        openModal('summaryImageModal');
+        showToast('สร้างรูปภาพ PNG เรียบร้อยแล้ว กดดาวน์โหลดหรือกดค้างที่รูปเพื่อบันทึก');
+      } catch (err) {
+        showToast('ไม่สามารถสร้างรูปภาพได้ กรุณาลองใหม่อีกครั้ง', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = prevBtnHtml;
+        }
+      }
+    }
+
+    // ดาวน์โหลดไฟล์ PNG ลงเครื่อง
+    function downloadSummaryPng() {
+      if (!lastSummaryPngDataUrl && !lastSummaryPngBlob) {
+        showToast('ยังไม่มีรูปภาพสำหรับดาวน์โหลด', 'error');
+        return;
+      }
+
+      try {
+        const link = document.createElement('a');
+        let tempObjUrl = null;
+        if (lastSummaryPngBlob && window.URL && URL.createObjectURL) {
+          tempObjUrl = URL.createObjectURL(lastSummaryPngBlob);
+          link.href = tempObjUrl;
+        } else {
+          link.href = lastSummaryPngDataUrl;
+        }
+        link.download = lastSummaryPngFilename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        if (tempObjUrl) {
+          setTimeout(() => {
+            try { URL.revokeObjectURL(tempObjUrl); } catch (e) {}
+          }, 1500);
+        }
+        showToast('กำลังดาวน์โหลดไฟล์ PNG...');
+      } catch (err) {
+        showToast('หากเบราว์เซอร์ไม่เริ่มดาวน์โหลด กรุณากดค้างที่รูปภาพเพื่อบันทึก', 'error');
+      }
+    }
+
+    // แชร์ไฟล์ PNG โดยตรง (เช่น ส่งเข้า LINE บนมือถือ/iPad)
+    async function shareSummaryPng() {
+      if (!lastSummaryPngBlob || !navigator.share) return;
+      try {
+        const file = new File([lastSummaryPngBlob], lastSummaryPngFilename, { type: 'image/png' });
+        await navigator.share({
+          title: 'สรุปแผนปรับปรุงและประมาณการงบประมาณห้องปลอดฝุ่น 2569',
+          files: [file]
+        });
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('ไม่สามารถเปิดเมนูแชร์ได้ กรุณากดดาวน์โหลดไฟล์ PNG แทน', 'error');
+        }
+      }
+    }
+
+    // =========================================================================
     // 13. MAIN DATA LOADER & INITIALIZATION
     // =========================================================================
     async function loadLiveData(isManual = false) {
@@ -2847,6 +3628,7 @@
       if (e.key === 'Escape') {
         closeModal('roomActionModal');
         closeModal('detailModal');
+        closeModal('summaryImageModal');
       }
     });
   </script>
