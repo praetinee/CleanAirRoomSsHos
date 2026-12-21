@@ -766,29 +766,33 @@
         level: 1,
         short: 'ระดับ 1: วิกฤต / หอผู้ป่วยใน',
         label: 'ระดับ 1 • วิกฤต / ฉุกเฉิน / หอผู้ป่วยใน',
-        badgeCls: 'bg-rose-50 text-rose-800 border-rose-200',
+        badgeCls: 'bg-rose-100 text-rose-800 border-rose-200',
+        cardCls: 'bg-rose-50/45 border-rose-200 border-l-4 border-l-rose-400 hover:border-rose-300',
         barCls: 'bg-rose-500'
       },
       2: {
         level: 2,
         short: 'ระดับ 2: กลุ่มเสี่ยง / คลินิกเฉพาะทาง',
         label: 'ระดับ 2 • กลุ่มเสี่ยง / คลินิกเฉพาะทาง',
-        badgeCls: 'bg-amber-50 text-amber-800 border-amber-200',
-        barCls: 'bg-amber-500'
+        badgeCls: 'bg-orange-100 text-orange-800 border-orange-200',
+        cardCls: 'bg-orange-50/45 border-orange-200 border-l-4 border-l-orange-400 hover:border-orange-300',
+        barCls: 'bg-orange-500'
       },
       3: {
         level: 3,
         short: 'ระดับ 3: คลินิกมลพิษ / บริการทั่วไป',
         label: 'ระดับ 3 • คลินิกมลพิษ / บริการทั่วไป',
-        badgeCls: 'bg-sky-50 text-sky-800 border-sky-200',
-        barCls: 'bg-sky-500'
+        badgeCls: 'bg-yellow-100 text-yellow-800 border-yellow-300',
+        cardCls: 'bg-yellow-50/55 border-yellow-200 border-l-4 border-l-yellow-400 hover:border-yellow-300',
+        barCls: 'bg-yellow-400'
       },
       4: {
         level: 4,
         short: 'ระดับ 4: สำนักงาน / สนับสนุน',
         label: 'ระดับ 4 • สำนักงาน / สนับสนุน',
-        badgeCls: 'bg-slate-100 text-slate-700 border-slate-200',
-        barCls: 'bg-slate-400'
+        badgeCls: 'bg-sky-100 text-sky-800 border-sky-200',
+        cardCls: 'bg-sky-50/45 border-sky-200 border-l-4 border-l-sky-400 hover:border-sky-300',
+        barCls: 'bg-sky-500'
       }
     };
 
@@ -1973,7 +1977,7 @@
             : 'รอวัดขนาดห้อง (ยังไม่ระบุปริมาตร)';
 
           return `
-            <article class="rounded-2xl bg-white border ${selectedAny ? 'border-slate-200' : 'border-slate-200/80 opacity-85'} p-4 shadow-sm hover:border-brand-300 transition space-y-3">
+            <article class="rounded-2xl border ${v.cardCls} ${selectedAny ? '' : 'opacity-85'} p-4 shadow-sm transition space-y-3">
               <!-- Top Row -->
               <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
                 <div class="min-w-0 space-y-1">
@@ -2006,7 +2010,7 @@
               </div>
 
               <!-- CADR Info Strip -->
-              <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-700 flex flex-wrap items-center justify-between gap-2">
+              <div class="px-3 py-2 rounded-xl bg-white/80 border border-slate-200/70 text-[11px] text-slate-700 flex flex-wrap items-center justify-between gap-2">
                 <span>${cadrSummary}</span>
                 ${r.remark ? `<span class="text-amber-800 font-medium">หมายเหตุ: ${escapeHtml(r.remark)}</span>` : ''}
               </div>
@@ -2140,7 +2144,10 @@
           const v = VULN_META[lvl];
           return `
             <div class="flex items-center justify-between text-[11px] py-0.5">
-              <span class="text-slate-600 truncate pr-2">${v.short}</span>
+              <span class="inline-flex items-center gap-1.5 text-slate-600 truncate pr-2">
+                <span class="w-2.5 h-2.5 rounded-full ${v.barCls} shrink-0"></span>
+                <span class="truncate">${v.short}</span>
+              </span>
               <span class="font-bold text-slate-800 shrink-0">${formatNumber(byUrgency[lvl])} ฿</span>
             </div>
           `;
