@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
   <title>แดชบอร์ดข้อมูลห้องปลอดฝุ่น 2569</title>
 
   <!-- Google Fonts: Chakra Petch -->
@@ -24,11 +25,14 @@
               50: '#f0fdfa',
               100: '#ccfbf1',
               200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
               500: '#14b8a6',
               600: '#0d9488',
               700: '#0f766e',
               800: '#115e59',
-              900: '#134e4a'
+              900: '#134e4a',
+              950: '#042f2e'
             }
           }
         }
@@ -40,22 +44,48 @@
     * {
       font-family: 'Chakra Petch', sans-serif;
     }
-    body {
-      background-color: #f8fafc;
-      color: #0f172a;
+
+    html {
+      scroll-behavior: smooth;
+      color-scheme: light;
     }
+
+    /* ใช้ overflow-x: clip เพื่อป้องกันสโครลแนวนอนโดยไม่กระทบ position: sticky */
+    body {
+      overflow-x: clip;
+    }
+
     .tab-btn.active {
       background-color: #0f766e;
       color: #ffffff;
       border-color: #0f766e;
       box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
     }
+
+    /* แผงงบประมาณติดหน้าจอฝั่งขวาสำหรับแท็บเล็ตและเดสก์ท็อป */
+    @media (min-width: 768px) {
+      .sticky-budget-panel {
+        position: sticky;
+        top: calc(var(--header-h, 124px) + 1rem);
+        max-height: calc(100vh - var(--header-h, 124px) - 2rem);
+        overflow-y: auto;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     .custom-scroll::-webkit-scrollbar-track {
-      background: #f1f5f9;
+      background: transparent;
       border-radius: 999px;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
@@ -67,35 +97,35 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-900">
+<body class="min-h-screen flex flex-col antialiased bg-slate-50 text-slate-900 selection:bg-brand-100 selection:text-brand-900">
 
   <!-- ==================== HEADER ==================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+  <header id="appHeader" class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <!-- Brand & Title -->
-        <div class="flex items-start sm:items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+        <div class="flex items-start sm:items-center gap-3 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-700 text-white flex items-center justify-center shrink-0 shadow-sm">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
             </svg>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">แดชบอร์ดข้อมูลห้องปลอดฝุ่น 2569</h1>
+              <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight truncate">แดชบอร์ดข้อมูลห้องปลอดฝุ่น 2569</h1>
               <span id="syncBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
                 <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span id="syncText">กำลังเชื่อมต่อ Google Sheet...</span>
+                <span id="syncText">กำลังโหลดข้อมูล...</span>
               </span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">
+            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">
               ข้อมูลล่าสุดจากแบบสำรวจห้องปลอดฝุ่น 2569 • นับตามจำนวนห้องจริง
             </p>
           </div>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
+        <!-- Action Button: Refresh -->
+        <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
           <button type="button" onclick="loadLiveData(true)"
             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm transition cursor-pointer">
             <svg id="refreshIcon" class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -107,9 +137,9 @@
       </div>
 
       <!-- Navigation Tabs -->
-      <nav class="mt-3.5 flex flex-wrap gap-2" aria-label="เมนูหลัก">
+      <nav class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap" aria-label="เมนูหลัก">
         <button type="button" id="tab-executive" onclick="switchTab('executive')"
-          class="tab-btn active inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          class="tab-btn active shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3zM14 13a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z" />
           </svg>
@@ -117,7 +147,7 @@
         </button>
 
         <button type="button" id="tab-priority" onclick="switchTab('priority')"
-          class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          class="tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
@@ -126,7 +156,7 @@
         </button>
 
         <button type="button" id="tab-audit" onclick="switchTab('audit')"
-          class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          class="tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
@@ -134,7 +164,7 @@
         </button>
 
         <button type="button" id="tab-criteria" onclick="switchTab('criteria')"
-          class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          class="tab-btn shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -145,7 +175,7 @@
   </header>
 
   <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+  <main id="mainContainer" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
 
     <!-- Error / Permission Banner -->
     <div id="errorBanner" class="hidden rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-900">
@@ -154,10 +184,10 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
         <div class="flex-1 text-xs sm:text-sm space-y-1">
-          <div class="font-bold">ไม่สามารถดึงข้อมูลจาก Google Sheet ได้</div>
+          <div class="font-bold">ไม่สามารถดึงข้อมูลได้ในขณะนี้</div>
           <p id="errorMessage" class="text-rose-800"></p>
           <p class="text-xs text-rose-700">
-            ตรวจสอบสิทธิ์การแชร์ไฟล์ใน Google Sheets ให้เป็น <strong>"ทุกคนที่มีลิงก์สามารถดูได้ (Viewer)"</strong> แล้วกดปุ่ม <strong>รีเฟรชข้อมูล</strong> ด้านบน
+            ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตหรือสิทธิ์การแชร์ข้อมูลเป็น <strong>"ทุกคนที่มีลิงก์สามารถดูได้ (Viewer)"</strong> แล้วกดปุ่ม <strong>รีเฟรชข้อมูล</strong> ด้านบน
           </p>
         </div>
       </div>
@@ -166,28 +196,28 @@
     <!-- Loading Skeleton -->
     <div id="loadingBox" class="rounded-2xl bg-white border border-slate-200 p-8 text-center space-y-3 shadow-sm">
       <div class="w-10 h-10 mx-auto rounded-full border-4 border-brand-100 border-t-brand-600 animate-spin"></div>
-      <div class="text-sm font-semibold text-slate-700">กำลังโหลดข้อมูลสดจาก Google Sheet ชีต "การตอบแบบฟอร์ม 1"...</div>
+      <div class="text-sm font-semibold text-slate-700">กำลังโหลดข้อมูลห้องปลอดฝุ่น 2569...</div>
       <div class="text-xs text-slate-500">ระบบกำลังประมวลผลจำนวนห้องจริง ค่า CADR และเกณฑ์ห้องปลอดฝุ่น</div>
     </div>
 
-    <!-- Global Filter Bar (hidden on criteria tab) -->
+    <!-- Per-Tab Filter Bar (แสดงเฉพาะแท็บแผนปรับปรุงและตารางข้อมูล แยกตัวกรองอิสระต่อแท็บ) -->
     <section id="globalFilterBar" class="hidden rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-        <div class="lg:col-span-3">
+        <div class="sm:col-span-2 lg:col-span-3">
           <label for="filterSearch" class="block text-[11px] font-semibold text-slate-500 mb-1">ค้นหาชื่อห้อง / อาคาร / หมายเหตุ</label>
           <div class="relative">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             <input id="filterSearch" type="text" placeholder="พิมพ์ชื่อห้อง เช่น NICU, F7, ไตเทียม..." oninput="applyFilters()"
-              class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm" />
+              class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm transition" />
           </div>
         </div>
 
         <div class="lg:col-span-2">
           <label for="filterBuilding" class="block text-[11px] font-semibold text-slate-500 mb-1">อาคาร</label>
           <select id="filterBuilding" onchange="applyFilters()"
-            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm">
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm transition">
             <option value="ALL">ทุกอาคาร</option>
           </select>
         </div>
@@ -195,7 +225,7 @@
         <div class="lg:col-span-2">
           <label for="filterAction" class="block text-[11px] font-semibold text-slate-500 mb-1">สถานะ / แนวทาง</label>
           <select id="filterAction" onchange="applyFilters()"
-            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm">
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm transition">
             <option value="ALL">ทั้งหมด</option>
             <option value="NEED_UPGRADE">ต้องปรับปรุงทั้งหมด</option>
             <option value="READY">พร้อมรับฝุ่นแล้ว</option>
@@ -209,7 +239,7 @@
         <div class="lg:col-span-2">
           <label for="filterVuln" class="block text-[11px] font-semibold text-slate-500 mb-1">ระดับความเร่งด่วน</label>
           <select id="filterVuln" onchange="applyFilters()"
-            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm">
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm transition">
             <option value="ALL">ทุกระดับ (1–4)</option>
             <option value="1">ระดับ 1: วิกฤต / ฉุกเฉิน / หอผู้ป่วยใน</option>
             <option value="2">ระดับ 2: กลุ่มเสี่ยง / คลินิกเฉพาะทาง</option>
@@ -221,7 +251,7 @@
         <div class="lg:col-span-2">
           <label for="filterReg" class="block text-[11px] font-semibold text-slate-500 mb-1">สถานะขึ้นทะเบียน</label>
           <select id="filterReg" onchange="applyFilters()"
-            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm">
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-brand-500 outline-none text-xs sm:text-sm transition">
             <option value="ALL">ทั้งหมด</option>
             <option value="REG69">ขึ้นทะเบียนปี 69 ทั้งหมด</option>
             <option value="CONT">ต่อเนื่อง 68 → 69</option>
@@ -233,47 +263,46 @@
 
         <div class="lg:col-span-1">
           <button type="button" onclick="resetFilters()"
-            class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
             ล้างค่า
           </button>
         </div>
+      </div>
+
+      <!-- Active Filter Banner -->
+      <div id="activeFilterBanner" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="activeFilterTags" class="flex flex-wrap items-center gap-1.5"></div>
+        <button type="button" onclick="resetFilters()"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+          <span>แสดงข้อมูลทั้งหมด</span>
+        </button>
       </div>
     </section>
 
     <!-- ==================== VIEW 1: EXECUTIVE SUMMARY ==================== -->
     <section id="view-executive" class="hidden space-y-5">
 
-      <!-- Quick Controls Bar (ACH + Ready Audit Button) -->
-      <div class="rounded-2xl bg-white border border-slate-200 p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3 text-xs">
-          <div class="flex items-center gap-2">
-            <span class="font-semibold text-slate-600">เกณฑ์อัตราหมุนเวียนอากาศ (ACH):</span>
-            <select id="execAchSelect" onchange="onCadrSettingChange('ach', this.value)"
-              class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 font-semibold text-slate-800 outline-none focus:border-brand-500">
-              <option value="5" selected>5 รอบ/ชม. (มาตรฐานสถานพยาบาล)</option>
-              <option value="4">4 รอบ/ชม. (มาตรฐานทั่วไป)</option>
-              <option value="3.5">3.5 รอบ/ชม. (ฐาน NARIT 75 ลบ.ม.)</option>
-            </select>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="font-semibold text-slate-600">ขนาดเครื่องฟอกอ้างอิง:</span>
-            <select id="execUnitCadrSelect" onchange="onCadrSettingChange('unitCadr', this.value)"
-              class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 font-semibold text-slate-800 outline-none focus:border-brand-500">
-              <option value="300">300 CADR</option>
-              <option value="400" selected>400 CADR</option>
-              <option value="500">500 CADR</option>
-              <option value="600">600 CADR</option>
-            </select>
-          </div>
+      <!-- Quick Controls Bar (ACH & Reference Purifier CADR) -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center gap-4 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-semibold text-slate-600">เกณฑ์อัตราหมุนเวียนอากาศ (ACH):</span>
+          <select id="execAchSelect" onchange="onCadrSettingChange('ach', this.value)"
+            class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 font-semibold text-slate-800 outline-none focus:border-brand-500">
+            <option value="5" selected>5 รอบ/ชม. (มาตรฐานสถานพยาบาล)</option>
+            <option value="4">4 รอบ/ชม. (มาตรฐานทั่วไป)</option>
+            <option value="3.5">3.5 รอบ/ชม. (ฐาน NARIT 75 ลบ.ม.)</option>
+          </select>
         </div>
-
-        <button type="button" onclick="openReadyAuditModal()"
-          class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-          </svg>
-          <span>ตรวจสอบที่มา: ห้องพร้อมแล้ว vs ห้องปี 69 ที่ยังไม่ถึงเกณฑ์ CADR</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-semibold text-slate-600">ขนาดเครื่องฟอกอ้างอิง:</span>
+          <select id="execUnitCadrSelect" onchange="onCadrSettingChange('unitCadr', this.value)"
+            class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 font-semibold text-slate-800 outline-none focus:border-brand-500">
+            <option value="300">300 CADR</option>
+            <option value="400" selected>400 CADR</option>
+            <option value="500">500 CADR</option>
+            <option value="600">600 CADR</option>
+          </select>
+        </div>
       </div>
 
       <!-- 3 KPI Cards -->
@@ -282,7 +311,7 @@
         <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-slate-300 transition">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold text-slate-500">ห้องที่สำรวจทั้งหมด</span>
-            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
@@ -339,73 +368,6 @@
         </div>
       </div>
 
-      <!-- 1-Minute Decision Guide (4 Rules) -->
-      <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">หลักเกณฑ์การจัดกลุ่มและการปรับปรุง (คลิกเพื่อกรองดูรายห้อง)</h2>
-            <p class="text-xs text-slate-500">สรุปแนวทางมาตรฐาน 4 กรณีสำหรับตัดสินใจจัดสรรงบประมาณอย่างรวดเร็ว</p>
-          </div>
-          <button type="button" onclick="openVayuModal()"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer self-start sm:self-auto">
-            <svg class="w-4 h-4 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>ทางเลือกฉุกเฉินงบประหยัด (Project Vayu)</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <!-- Rule 1: Positive Pressure -->
-          <button type="button" onclick="jumpWithFilter('audit', { action: 'READY' })"
-            class="text-left p-3.5 rounded-xl bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-200 transition cursor-pointer space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-emerald-900">1. มี Positive Pressure แล้ว</span>
-              <span id="guidePosCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">-</span>
-            </div>
-            <p class="text-xs text-slate-700 leading-relaxed">
-              ห้องที่มีระบบ Positive Pressure แล้ว ถือว่า<strong>ผ่านเกณฑ์พร้อมใช้งานทันที</strong> ไม่ต้องขึ้นกับค่า CADR และไม่ต้องปรับปรุงเพิ่ม
-            </p>
-          </button>
-
-          <!-- Rule 2: AC Rooms -->
-          <button type="button" onclick="jumpWithFilter('priority', { action: 'AC_GROUP', vuln: 'ALL' })"
-            class="text-left p-3.5 rounded-xl bg-sky-50/70 hover:bg-sky-50 border border-sky-200 transition cursor-pointer space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-sky-900">2. ห้องที่มีแอร์</span>
-              <span id="guideAcCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">-</span>
-            </div>
-            <p class="text-xs text-slate-700 leading-relaxed">
-              เลือกตามงบประมาณ: <strong>ติดแผ่น HEPA ที่ฟิลเตอร์แอร์</strong> หรือ <strong>เติมเครื่องฟอกให้ถึงเกณฑ์ CADR</strong> ตามขนาดห้อง
-            </p>
-          </button>
-
-          <!-- Rule 3: No AC Rooms -->
-          <button type="button" onclick="jumpWithFilter('priority', { action: 'NEED_DIY_POS', vuln: 'ALL' })"
-            class="text-left p-3.5 rounded-xl bg-orange-50/70 hover:bg-orange-50 border border-orange-200 transition cursor-pointer space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-orange-900">3. ห้องที่ไม่มีแอร์</span>
-              <span id="guideNoAcCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800">-</span>
-            </div>
-            <p class="text-xs text-slate-700 leading-relaxed">
-              แนะนำทำ <strong>DIY Positive Pressure</strong> (NARIT: 260 ลบ.ม./ชม./ชุด • 1 ชุด ≈ 5 ACH ที่ 52.5 ลบ.ม.) เพื่อเติมอากาศสะอาดขณะปิดห้อง
-            </p>
-          </button>
-
-          <!-- Rule 4: Negative Pressure -->
-          <button type="button" onclick="jumpWithFilter('priority', { action: 'NEG_WARNING', vuln: 'ALL' })"
-            class="text-left p-3.5 rounded-xl bg-purple-50/70 hover:bg-purple-50 border border-purple-200 transition cursor-pointer space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-purple-900">4. ห้อง Negative Pressure</span>
-              <span id="guideNegCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">-</span>
-            </div>
-            <p class="text-xs text-slate-700 leading-relaxed">
-              <strong>ห้ามเปิดระบบแรงดันลบช่วงค่าฝุ่นสูง</strong> เพราะจะดูดฝุ่นเข้าห้อง ให้ปิดระบบแล้วใช้แผ่น HEPA แอร์หรือเครื่องฟอกแทน
-            </p>
-          </button>
-        </div>
-      </div>
-
       <!-- Registration Progress 68 -> 69 -->
       <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -423,24 +385,24 @@
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
             <div class="text-xs font-semibold text-slate-500">ขึ้นทะเบียนปี 2568</div>
             <div class="mt-1 flex items-baseline gap-1.5">
-              <span id="reg68Total" class="text-3xl font-bold text-slate-800">-</span>
+              <span id="reg68Total" class="text-2xl sm:text-3xl font-bold text-slate-800">-</span>
               <span class="text-xs text-slate-500">ห้อง</span>
             </div>
           </div>
           <div class="p-4 rounded-xl bg-brand-50 border border-brand-200">
             <div class="text-xs font-semibold text-brand-800">ขึ้นทะเบียนปี 2569</div>
             <div class="mt-1 flex items-baseline gap-1.5">
-              <span id="reg69AllTotal" class="text-3xl font-bold text-brand-900">-</span>
+              <span id="reg69AllTotal" class="text-2xl sm:text-3xl font-bold text-brand-900">-</span>
               <span class="text-xs text-brand-700">ห้อง</span>
             </div>
           </div>
         </div>
 
         <!-- Registered 69 room chips -->
-        <div id="reg69ListContainer" class="hidden pt-2 border-t border-slate-100"></div>
+        <div id="reg69ListContainer" class="hidden pt-3 border-t border-slate-100"></div>
 
         <!-- Dropped 68 room chips -->
-        <div id="droppedListContainer" class="hidden pt-2 border-t border-slate-100"></div>
+        <div id="droppedListContainer" class="hidden pt-3 border-t border-slate-100"></div>
       </div>
 
     </section>
@@ -448,32 +410,96 @@
     <!-- ==================== VIEW 2: UPGRADE PLAN & BUDGET ==================== -->
     <section id="view-priority" class="hidden space-y-5">
 
-      <!-- Consolidated Warning & Guideline Box (Shown ONCE at the top) -->
-      <div id="priorityGuidelineBox" class="hidden rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-2.5"></div>
+      <!-- SECTION 1: หลักเกณฑ์การจัดกลุ่มและการปรับปรุง -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">หลักเกณฑ์การจัดกลุ่มและการปรับปรุง (คลิกเพื่อกรองดูรายห้อง)</h2>
+            <p class="text-xs text-slate-500">สรุปแนวทางมาตรฐาน 4 กรณีสำหรับตัดสินใจจัดสรรงบประมาณอย่างรวดเร็ว</p>
+          </div>
+          <button type="button" onclick="openVayuModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer self-start sm:self-auto">
+            <svg class="w-4 h-4 text-brand-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>ทางเลือกฉุกเฉินงบประหยัด (Project Vayu)</span>
+          </button>
+        </div>
 
-      <!-- 2-Column Layout: Left = Room List, Right = Sticky Budget Calculator -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Rule 1: Positive Pressure -->
+          <button type="button" onclick="jumpWithFilter('audit', { action: 'READY' })"
+            class="text-left p-3.5 rounded-xl bg-emerald-50/80 hover:bg-emerald-50 border border-emerald-200 transition cursor-pointer space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-emerald-900">1. มี Positive Pressure แล้ว</span>
+              <span id="guidePosCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">-</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              ห้องที่มีระบบ Positive Pressure แล้ว ถือว่า<strong>ผ่านเกณฑ์พร้อมใช้งานทันที</strong> ไม่ต้องขึ้นกับค่า CADR และไม่ต้องปรับปรุงเพิ่ม
+            </p>
+          </button>
+
+          <!-- Rule 2: AC Rooms -->
+          <button type="button" onclick="jumpWithFilter('priority', { action: 'AC_GROUP' })"
+            class="text-left p-3.5 rounded-xl bg-sky-50/80 hover:bg-sky-50 border border-sky-200 transition cursor-pointer space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-sky-900">2. ห้องที่มีแอร์</span>
+              <span id="guideAcCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 shrink-0">-</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              เลือกตามงบประมาณ: <strong>ติดแผ่น HEPA ที่ฟิลเตอร์แอร์</strong> หรือ <strong>เติมเครื่องฟอกให้ถึงเกณฑ์ CADR</strong> ตามขนาดห้อง
+            </p>
+          </button>
+
+          <!-- Rule 3: No AC Rooms -->
+          <button type="button" onclick="jumpWithFilter('priority', { action: 'NEED_DIY_POS' })"
+            class="text-left p-3.5 rounded-xl bg-orange-50/80 hover:bg-orange-50 border border-orange-200 transition cursor-pointer space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-orange-900">3. ห้องที่ไม่มีแอร์</span>
+              <span id="guideNoAcCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800 shrink-0">-</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              แนะนำทำ <strong>DIY Positive Pressure</strong> (NARIT: 260 ลบ.ม./ชม./ชุด • 1 ชุด ≈ 5 ACH ที่ 52.5 ลบ.ม.) เพื่อเติมอากาศสะอาดขณะปิดห้อง
+            </p>
+          </button>
+
+          <!-- Rule 4: Negative Pressure -->
+          <button type="button" onclick="jumpWithFilter('priority', { action: 'NEG_WARNING' })"
+            class="text-left p-3.5 rounded-xl bg-purple-50/80 hover:bg-purple-50 border border-purple-200 transition cursor-pointer space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-purple-900">4. ห้อง Negative Pressure</span>
+              <span id="guideNegCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 shrink-0">-</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              <strong>ห้ามเปิดระบบแรงดันลบช่วงค่าฝุ่นสูง</strong> เพราะจะดูดฝุ่นเข้าห้อง ให้ปิดระบบแล้วใช้แผ่น HEPA แอร์หรือเครื่องฟอกแทน
+            </p>
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION 2: 2-Column Layout (ซ้าย = ข้อมูลห้อง, ขวา = สรุปงบประมาณการปรับปรุงที่เห็นเสมอ) -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
 
         <!-- Left Column: Room Upgrade Checklist -->
-        <div class="lg:col-span-8 space-y-3">
+        <div class="md:col-span-7 lg:col-span-8 space-y-3 min-w-0">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1">
             <div>
               <h2 class="text-sm sm:text-base font-bold text-slate-900">รายการห้องที่ต้องปรับปรุง (เรียงตามระดับความเปราะบาง 1 → 4)</h2>
-              <p id="prioritySubtitle" class="text-xs text-slate-500">ติ๊กเลือกหรือปรับจำนวนอุปกรณ์ของแต่ละห้องได้อิสระ งบประมาณด้านขวาจะคำนวณทันที</p>
+              <p class="text-xs text-slate-500">ติ๊กเลือกหรือปรับจำนวนอุปกรณ์ของแต่ละห้องได้อิสระ งบประมาณด้านขวาจะคำนวณทันที</p>
             </div>
-            <span id="priorityCountBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto">-</span>
+            <span id="priorityCountBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto shrink-0">-</span>
           </div>
 
           <div id="priorityRoomList" class="space-y-3"></div>
         </div>
 
-        <!-- Right Column: Sticky Budget Calculator -->
-        <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-          <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+        <!-- Right Column: Always-Visible Sticky Budget Calculator -->
+        <aside id="budgetSidebarAnchor" class="md:col-span-5 lg:col-span-4 sticky-budget-panel custom-scroll space-y-4 scroll-mt-28">
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">สรุปงบประมาณการปรับปรุง</h3>
-                <p class="text-[11px] text-slate-500">คำนวณตามรายการที่แสดงและติ๊กเลือกไว้</p>
+                <p class="text-[11px] text-slate-500">อัปเดตอัตโนมัติตามรายการที่ติ๊กเลือกไว้</p>
               </div>
               <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -483,27 +509,27 @@
             </div>
 
             <!-- Grand Total -->
-            <div class="rounded-xl bg-brand-900 text-white p-4">
+            <div class="rounded-xl bg-brand-900 border border-brand-800 text-white p-4">
               <div class="text-xs text-brand-200 font-medium">ประมาณการงบประมาณรวมทั้งสิ้น</div>
               <div class="mt-1 flex items-baseline gap-1.5">
                 <span id="budgetGrandTotal" class="text-3xl font-bold tracking-tight">0</span>
                 <span class="text-xs text-brand-200">บาท</span>
               </div>
-              <div id="budgetSelectedSummary" class="mt-1.5 text-[11px] text-brand-100">ครอบคลุม 0 ห้อง จาก 0 ห้องที่ต้องปรับปรุง</div>
+              <div id="budgetSelectedSummary" class="mt-1.5 text-[11px] text-brand-100">เลือกวิธีแก้แล้ว 0 ห้อง จาก 0 ห้อง</div>
             </div>
 
             <!-- Quick Presets -->
             <div class="grid grid-cols-3 gap-1.5">
               <button type="button" onclick="applyBudgetPreset('default')"
-                class="px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 transition cursor-pointer">
+                class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-brand-50 hover:bg-brand-100 text-brand-800 border border-brand-200 transition cursor-pointer">
                 คืนค่าตามเกณฑ์
               </button>
               <button type="button" onclick="applyBudgetPreset('economy')"
-                class="px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition cursor-pointer">
+                class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition cursor-pointer">
                 โหมดงบประหยัด
               </button>
               <button type="button" onclick="applyBudgetPreset('clear')"
-                class="px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+                class="px-2 py-2 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
                 ล้างที่ติ๊ก
               </button>
             </div>
@@ -541,12 +567,10 @@
             <div class="pt-3 border-t border-slate-100">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-slate-700">ปรับราคาต่อหน่วย (บาท)</span>
-                <a href="https://engineer.narit.or.th/positive_room" target="_blank" rel="noopener noreferrer"
-                  class="text-[11px] font-semibold text-brand-700 hover:underline">สเปค NARIT ↗</a>
               </div>
               <div class="mt-2.5 grid grid-cols-2 gap-2.5 text-xs">
                 <div>
-                  <label for="pricePurifier" class="block text-[11px] text-slate-500 mb-1">เครื่องฟอกอากาศ / เครื่อง</label>
+                  <label for="pricePurifier" class="block text-[11px] text-slate-500 mb-1">เครื่องฟอก / เครื่อง</label>
                   <input id="pricePurifier" type="number" min="0" step="100" value="4500" oninput="onUnitPriceChange('purifier', this.value)"
                     class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none font-semibold text-slate-800" />
                 </div>
@@ -556,18 +580,18 @@
                     class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none font-semibold text-slate-800" />
                 </div>
                 <div>
-                  <label for="priceDiyPos" class="block text-[11px] text-slate-500 mb-1">DIY Positive / ชุด (NARIT)</label>
+                  <label for="priceDiyPos" class="block text-[11px] text-slate-500 mb-1">DIY Positive / ชุด</label>
                   <input id="priceDiyPos" type="number" min="0" step="100" value="1603" oninput="onUnitPriceChange('diy_pos', this.value)"
                     class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none font-semibold text-slate-800" />
                 </div>
                 <div>
-                  <label for="priceVayuFan" class="block text-[11px] text-slate-500 mb-1">ถุงกรองพัดลม Vayu / ชุด</label>
+                  <label for="priceVayuFan" class="block text-[11px] text-slate-500 mb-1">ถุงกรอง Vayu / ชุด</label>
                   <input id="priceVayuFan" type="number" min="0" step="10" value="50" oninput="onUnitPriceChange('vayu_fan', this.value)"
                     class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 outline-none font-semibold text-slate-800" />
                 </div>
               </div>
-              <p class="mt-2 text-[10px] text-slate-400">
-                อ้างอิง DIY Positive NARIT: 260 ลบ.ม./ชม./ชุด (≈ 5 ACH ที่ 52.5 ลบ.ม. • ΔP ≈ 4.2 Pa) สามารถแก้ไขราคาต่อหน่วยตามจริงได้ทันที
+              <p class="mt-2 text-[10px] text-slate-400 leading-relaxed">
+                อ้างอิง DIY Positive NARIT: 260 ลบ.ม./ชม./ชุด (≈ 5 ACH ที่ 52.5 ลบ.ม. • ΔP ≈ 4.2 Pa) แก้ไขราคาต่อหน่วยตามจริงได้ทันที
               </p>
             </div>
 
@@ -599,13 +623,13 @@
           <table class="min-w-full divide-y divide-slate-200 text-xs">
             <thead class="bg-slate-50 text-slate-600 font-bold">
               <tr>
-                <th class="px-4 py-3 text-left">ชื่อห้อง / อาคาร</th>
-                <th class="px-3 py-3 text-center">จำนวนห้อง</th>
-                <th class="px-3 py-3 text-left">ความเร่งด่วน</th>
-                <th class="px-3 py-3 text-left">อุปกรณ์และระบบเดิม</th>
-                <th class="px-3 py-3 text-left">ปริมาตร & CADR</th>
-                <th class="px-3 py-3 text-left">สถานะ / แนวทาง</th>
-                <th class="px-3 py-3 text-center">ทะเบียน 68→69</th>
+                <th class="px-4 py-3 text-left whitespace-nowrap">ชื่อห้อง / อาคาร</th>
+                <th class="px-3 py-3 text-center whitespace-nowrap">จำนวนห้อง</th>
+                <th class="px-3 py-3 text-left whitespace-nowrap">ความเร่งด่วน</th>
+                <th class="px-3 py-3 text-left whitespace-nowrap">อุปกรณ์และระบบเดิม</th>
+                <th class="px-3 py-3 text-left whitespace-nowrap">ปริมาตร & CADR</th>
+                <th class="px-3 py-3 text-left whitespace-nowrap">สถานะ / แนวทาง</th>
+                <th class="px-3 py-3 text-center whitespace-nowrap">ทะเบียน 68→69</th>
               </tr>
             </thead>
             <tbody id="auditTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -616,7 +640,7 @@
 
     <!-- ==================== VIEW 4: DOH 15 CRITERIA (REFERENCE ONLY) ==================== -->
     <section id="view-criteria" class="hidden space-y-5">
-      <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-2">
+      <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-slate-900">เกณฑ์มาตรฐานห้องปลอดฝุ่น กรมอนามัย (15 ข้อ)</h2>
@@ -628,7 +652,7 @@
             เอกสารอ้างอิงเกณฑ์กลาง
           </span>
         </div>
-        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 leading-relaxed">
           <strong>ข้อกำหนดสำคัญ:</strong> ข้อ 9 (การจัดการระบบลดฝุ่น/เติมอากาศสะอาด) เป็นเกณฑ์บังคับหลัก และข้อ 14–15 เป็นเกณฑ์ตรวจสอบคุณภาพอากาศ PM2.5 ภายในห้องให้อยู่ในระดับปลอดภัย (ไม่เกิน 25 มคก./ลบ.ม. เฉลี่ย 24 ชม. หรือไม่เกิน 37.5 มคก./ลบ.ม. ในช่วงวิกฤต)
         </div>
       </div>
@@ -638,25 +662,36 @@
 
   </main>
 
+  <!-- ==================== MOBILE FLOATING BUDGET BAR ==================== -->
+  <div id="mobileBudgetBar" class="hidden md:hidden fixed bottom-0 inset-x-0 z-30 bg-brand-900/95 backdrop-blur-md text-white border-t border-brand-800 px-4 py-3 shadow-2xl">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-[11px] text-brand-200">ประมาณการงบประมาณรวม</div>
+        <div class="flex items-baseline gap-1.5">
+          <span id="mobileBudgetTotal" class="text-xl font-bold text-white">0</span>
+          <span class="text-xs text-brand-200">บาท</span>
+        </div>
+        <div id="mobileBudgetSub" class="text-[10px] text-brand-100/90 truncate">เลือกวิธีแก้แล้ว 0 ห้อง</div>
+      </div>
+      <button type="button" onclick="scrollToBudgetSummary()"
+        class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-white text-brand-900 hover:bg-brand-50 transition shadow cursor-pointer">
+        <span>ดูสรุปงบประมาณ</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== FOOTER ==================== -->
   <footer class="bg-white border-t border-slate-200 mt-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
-      <div>แดชบอร์ดบริหารจัดการห้องปลอดฝุ่น 2569 • เชื่อมต่อข้อมูลสดจาก Google Sheets (ชีต "การตอบแบบฟอร์ม 1")</div>
-      <div class="flex flex-wrap items-center gap-3">
-        <button type="button" onclick="openColumnMapModal()"
-          class="font-semibold text-brand-700 hover:text-brand-800 underline underline-offset-2 cursor-pointer">
-          ตรวจสอบการจับคู่คอลัมน์ชีต
-        </button>
-        <a href="https://docs.google.com/spreadsheets/d/1K9S8nN2GvNWv7pG0i17Hfuf83D9po1HPK7E3o4qzDaU/edit#gid=492889691"
-          target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-600 hover:text-slate-900 underline underline-offset-2">
-          เปิด Google Sheet ต้นทาง ↗
-        </a>
-      </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center sm:text-left text-xs text-slate-500">
+      แดชบอร์ดบริหารจัดการห้องปลอดฝุ่น 2569
     </div>
   </footer>
 
   <!-- ==================== MODAL 1: ROOM DETAIL ==================== -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'detailModal')">
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" onclick="closeModalOnBackdrop(event, 'detailModal')">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto custom-scroll shadow-2xl border border-slate-200">
       <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
         <div>
@@ -674,46 +709,8 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: READY VS REG69 AUDIT ==================== -->
-  <div id="readyAuditModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'readyAuditModal')">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto custom-scroll shadow-2xl border border-slate-200">
-      <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">ตรวจสอบที่มา: ห้องพร้อมแล้ว vs ห้องปี 69 ที่ยังไม่ถึงเกณฑ์ CADR</h3>
-          <p class="text-xs text-slate-500 mt-0.5">แสดงรายชื่อแยกตามเงื่อนไขจริงของแต่ละห้อง ณ เกณฑ์ที่เลือกอยู่ในปัจจุบัน</p>
-        </div>
-        <button type="button" onclick="closeModal('readyAuditModal')"
-          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div id="readyAuditBody" class="p-5 space-y-5 text-xs"></div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 3: COLUMN MAPPING INSPECTOR ==================== -->
-  <div id="columnMapModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'columnMapModal')">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto custom-scroll shadow-2xl border border-slate-200">
-      <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">ตรวจสอบการจับคู่คอลัมน์ชีตและข้อมูลห้องย่อย</h3>
-          <p class="text-xs text-slate-500 mt-0.5">ตรวจสอบว่าชีต "การตอบแบบฟอร์ม 1" ถูกอ่านคอลัมน์ไหนไปคำนวณบ้าง</p>
-        </div>
-        <button type="button" onclick="closeModal('columnMapModal')"
-          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div id="columnMapBody" class="p-5 space-y-4 text-xs"></div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 4: PROJECT VAYU ==================== -->
-  <div id="vayuModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'vayuModal')">
+  <!-- ==================== MODAL 2: PROJECT VAYU ==================== -->
+  <div id="vayuModal" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4" onclick="closeModalOnBackdrop(event, 'vayuModal')">
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto custom-scroll shadow-2xl border border-slate-200">
       <div class="sticky top-0 bg-white px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
         <div>
@@ -721,7 +718,7 @@
           <p class="text-xs text-slate-500 mt-0.5">ทางเลือกเสริมสำหรับห้องที่มีข้อจำกัดด้านงบประมาณหรือพื้นที่รอจัดหาเครื่องฟอก</p>
         </div>
         <button type="button" onclick="closeModal('vayuModal')"
-          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer" aria-label="ปิดหน้าต่าง">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
@@ -729,7 +726,7 @@
       </div>
       <div class="p-5 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
         <p>
-          <strong>ถุงกรองพัดลม (Vayu / แผ่นกรองไฟฟ้าสถิตติดหลังพัดลม)</strong> เป็นมาตรการเสริมงบประมาณต่ำมาก (ประมาณ 50 บาท/ชุด) ใช้สวมตะแกรงพัดลมตั้งพื้นเพื่อช่วยดักจับฝุ่น PM2.5 หมุนเวียนภายในห้องปิด
+          <strong class="text-slate-900">ถุงกรองพัดลม (Vayu / แผ่นกรองไฟฟ้าสถิตติดหลังพัดลม)</strong> เป็นมาตรการเสริมงบประมาณต่ำมาก (ประมาณ 50 บาท/ชุด) ใช้สวมตะแกรงพัดลมตั้งพื้นเพื่อช่วยดักจับฝุ่น PM2.5 หมุนเวียนภายในห้องปิด
         </p>
         <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-1.5 text-xs">
           <div class="font-bold text-slate-900">ข้อแนะนำการใช้งานอย่างเหมาะสม</div>
@@ -744,7 +741,7 @@
   </div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-medium shadow-xl border border-slate-700 flex items-center gap-2.5">
+  <div id="toast" class="hidden fixed bottom-20 md:bottom-5 right-4 sm:right-5 z-50 max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-xs font-medium shadow-xl border border-slate-700 flex items-center gap-2.5">
     <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
     </svg>
@@ -754,97 +751,122 @@
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
     // =========================================================================
-    // 1. CONFIGURATION & CONSTANTS
+    // 1. CONSTANTS & REFERENCE METADATA
     // =========================================================================
     const SHEET_ID = '1K9S8nN2GvNWv7pG0i17Hfuf83D9po1HPK7E3o4qzDaU';
     const SHEET_GID = '492889691';
     const SHEET_NAME = 'การตอบแบบฟอร์ม 1';
 
-    // ประสิทธิภาพเครื่อง DIY Positive Pressure อ้างอิง NARIT (https://engineer.narit.or.th/positive_room)
-    // ลมรวมจริง ≈ 260 ลบ.ม./ชม. ต่อ 1 ชุด (≈ 5 ACH @ 52.5 ลบ.ม., ΔP ≈ 4.2 Pa)
+    // ประสิทธิภาพ DIY Positive Pressure อ้างอิงมาตรฐาน NARIT (260 ลบ.ม./ชม./ชุด ≈ 5 ACH @ 52.5 ลบ.ม.)
     const DIY_POS_CADR = 260;
 
-    // ระดับความเปราะบาง (เรียง 1 -> 4)
+    // ระดับความเปราะบาง / ความเร่งด่วน 1 -> 4
     const VULN_META = {
       1: {
-        label: 'ระดับ 1: วิกฤต / ฉุกเฉิน / หอผู้ป่วยใน',
-        short: 'ระดับ 1 (วิกฤต)',
+        level: 1,
+        short: 'ระดับ 1: วิกฤต / หอผู้ป่วยใน',
+        label: 'ระดับ 1 • วิกฤต / ฉุกเฉิน / หอผู้ป่วยใน',
         badgeCls: 'bg-rose-50 text-rose-800 border-rose-200',
-        dotCls: 'bg-rose-500'
+        barCls: 'bg-rose-500'
       },
       2: {
-        label: 'ระดับ 2: กลุ่มเสี่ยง / คลินิกเฉพาะทาง',
-        short: 'ระดับ 2 (กลุ่มเสี่ยง)',
+        level: 2,
+        short: 'ระดับ 2: กลุ่มเสี่ยง / คลินิกเฉพาะทาง',
+        label: 'ระดับ 2 • กลุ่มเสี่ยง / คลินิกเฉพาะทาง',
         badgeCls: 'bg-amber-50 text-amber-800 border-amber-200',
-        dotCls: 'bg-amber-500'
+        barCls: 'bg-amber-500'
       },
       3: {
-        label: 'ระดับ 3: คลินิกมลพิษ / บริการทั่วไป',
-        short: 'ระดับ 3 (บริการทั่วไป)',
+        level: 3,
+        short: 'ระดับ 3: คลินิกมลพิษ / บริการทั่วไป',
+        label: 'ระดับ 3 • คลินิกมลพิษ / บริการทั่วไป',
         badgeCls: 'bg-sky-50 text-sky-800 border-sky-200',
-        dotCls: 'bg-sky-500'
+        barCls: 'bg-sky-500'
       },
       4: {
-        label: 'ระดับ 4: สำนักงาน / สนับสนุน',
-        short: 'ระดับ 4 (สนับสนุน)',
+        level: 4,
+        short: 'ระดับ 4: สำนักงาน / สนับสนุน',
+        label: 'ระดับ 4 • สำนักงาน / สนับสนุน',
         badgeCls: 'bg-slate-100 text-slate-700 border-slate-200',
-        dotCls: 'bg-slate-400'
+        barCls: 'bg-slate-400'
       }
     };
 
-    // เกณฑ์กรมอนามัย 15 ข้อ (สำหรับหน้าอ้างอิง)
+    // เกณฑ์ห้องปลอดฝุ่น กรมอนามัย 15 ข้อ (เอกสารอ้างอิงกลาง)
     const DOH_CRITERIA_GROUPS = [
       {
-        title: 'หมวดที่ 1: โครงสร้างและการป้องกันฝุ่นเข้าห้อง (ข้อ 1–5)',
-        badge: 'การซีลห้อง',
+        title: 'หมวดที่ 1: โครงสร้างและการป้องกันฝุ่นเข้าสู่อาคาร (ข้อ 1–4)',
+        badge: 'โครงสร้างห้อง',
         items: [
-          { no: 1, text: 'ประตูและหน้าต่างสามารถปิดได้สนิท ไม่มีช่องว่างหรือรอยรั่วให้ฝุ่นละอองจากภายนอกเล็ดลอดเข้ามา' },
-          { no: 2, text: 'มีการอุดหรือซีลช่องว่างรอบขอบประตู หน้าต่าง ช่องสายไฟ และช่องท่อต่างๆ อย่างเรียบร้อย' },
-          { no: 3, text: 'ลดการเปิด-ปิดประตูโดยไม่จำเป็น และติดตั้งป้ายแจ้งเตือนให้ปิดประตูทุกครั้งหลังเข้า-ออก' },
-          { no: 4, text: 'พื้น ผนัง และเพดานอยู่ในสภาพสมบูรณ์ ไม่ชำรุด ไม่เป็นแหล่งสะสมฝุ่น และทำความสะอาดง่าย' },
-          { no: 5, text: 'ลดวัสดุสะสมฝุ่นภายในห้อง เช่น พรม ผ้าม่านหนา หรือเอกสารกองเปิด และจัดเก็บของให้เป็นระเบียบ' }
+          { no: 1, text: 'ผนัง พื้น และเพดานห้องอยู่ในสภาพแข็งแรง ไม่มีรอยแตกร้าวหรือช่องรั่วซึมให้ฝุ่นภายนอกเล็ดลอดเข้ามาได้' },
+          { no: 2, text: 'ประตูและหน้าต่างสามารถปิดได้สนิท หากมีช่องว่างควรติดแถบยางกันฝุ่นหรือซีลปิดรอยรั่วรอบกรอบประตู-หน้าต่าง' },
+          { no: 3, text: 'หลีกเลี่ยงการเปิดประตู-หน้าต่างทิ้งไว้ในช่วงที่ค่าฝุ่น PM2.5 ภายนอกสูง และจัดทำป้ายแจ้งเตือนให้ปิดประตูทุกครั้ง' },
+          { no: 4, text: 'มีพรมดักฝุ่นหรือบริเวณเช็ดทำความสะอาดรองเท้าก่อนเข้าห้อง เพื่อลดการนำพาฝุ่นละอองจากภายนอกเข้าสู่พื้นที่ภายใน' }
         ]
       },
       {
-        title: 'หมวดที่ 2: การทำความสะอาดและลดแหล่งกำเนิดฝุ่น (ข้อ 6–8)',
-        badge: 'ความสะอาด',
+        title: 'หมวดที่ 2: การทำความสะอาดและลดแหล่งกำเนิดฝุ่นภายใน (ข้อ 5–8)',
+        badge: 'สุขาภิบาลภายใน',
         items: [
-          { no: 6, text: 'ทำความสะอาดห้องด้วยผ้าชุบน้ำหมาดๆ หรือเครื่องดูดฝุ่นแผ่นกรอง HEPA แทนการกวาดแห้งที่ทำให้ฝุ่นฟุ้ง' },
-          { no: 7, text: 'ล้างทำความสะอาดแผ่นกรองอากาศของเครื่องปรับอากาศและพัดลมอย่างสม่ำเสมอตามรอบที่กำหนด' },
-          { no: 8, text: 'งดกิจกรรมที่ก่อให้เกิดฝุ่นหรือควันภายในห้องและบริเวณใกล้เคียง (เช่น ธูป สเปรย์ ควันบุหรี่)' }
+          { no: 5, text: 'ทำความสะอาดพื้นและพื้นผิวสัมผัสด้วยผ้าชุบน้ำหมาดๆ หรือเครื่องดูดฝุ่นที่มีแผ่นกรอง HEPA แทนการกวาดแบบแห้ง' },
+          { no: 6, text: 'ลดวัสดุสะสมฝุ่นภายในห้อง เช่น พรม ผ้าม่านหนา ตุ๊กตา หรือเอกสารกองสะสมที่ทำความสะอาดยาก' },
+          { no: 7, text: 'งดกิจกรรมที่ก่อให้เกิดฝุ่นและควันภายในห้องและบริเวณใกล้เคียง เช่น การจุดธูป เทียน สูบบุหรี่ หรือใช้สเปรย์' },
+          { no: 8, text: 'ดูแลความสะอาดแผ่นกรองเครื่องปรับอากาศและพัดลมอย่างสม่ำเสมอ อย่างน้อยเดือนละ 1–2 ครั้งในช่วงฤดูฝุ่น' }
         ]
       },
       {
         title: 'หมวดที่ 3: ระบบลดฝุ่นและการเติมอากาศสะอาด (ข้อ 9–12)',
         badge: 'เกณฑ์บังคับหลัก',
         items: [
-          { no: 9, mandatory: true, text: 'มีระบบลดฝุ่น PM2.5 ที่มีประสิทธิภาพเหมาะสมกับขนาดห้อง (เช่น ระบบความดันบวก Positive Pressure, DIY Positive Pressure หรือเครื่องฟอกอากาศ HEPA ที่ค่า CADR เพียงพอ)' },
-          { no: 10, text: 'จัดวางเครื่องฟอกอากาศหรือช่องจ่ายลมสะอาดในตำแหน่งที่อากาศหมุนเวียนทั่วถึง ไม่มีสิ่งกีดขวางทางลม' },
-          { no: 11, text: 'มีการบำรุงรักษาและเปลี่ยนไส้กรอง HEPA / Pre-filter ตามอายุการใช้งานพร้อมบันทึกการตรวจสอบ' },
-          { no: 12, text: 'มีการระบายอากาศหรือเติมอากาศสะอาดเพื่อป้องกันการสะสมของก๊าซคาร์บอนไดออกไซด์ (CO2) เมื่อมีผู้ใช้งานหนาแน่น' }
+          { no: 9, text: 'มีระบบลดฝุ่นที่มีประสิทธิภาพเหมาะสมกับขนาดห้อง เช่น ระบบ Positive Pressure, เครื่องฟอกอากาศ HEPA ที่ได้ค่า CADR ตามเกณฑ์ หรือแผ่นกรอง HEPA ที่เครื่องปรับอากาศ', mandatory: true },
+          { no: 10, text: 'วางตำแหน่งอุปกรณ์กรองอากาศในจุดที่อากาศไหลเวียนสะดวก ไม่ถูกสิ่งกีดขวางบังช่องดูดลมหรือช่องจ่ายลมสะอาด' },
+          { no: 11, text: 'มีแผนการตรวจสอบและเปลี่ยนไส้กรอง HEPA / แผ่นกรองอากาศตามระยะเวลาหรือตามอายุการใช้งานที่ผู้ผลิตกำหนด' },
+          { no: 12, text: 'จัดการระบายอากาศและควบคุมความแออัดอย่างเหมาะสม เพื่อป้องกันการสะสมของก๊าซคาร์บอนไดออกไซด์ (CO2) ในห้องปิด' }
         ]
       },
       {
-        title: 'หมวดที่ 4: การตรวจวัดคุณภาพอากาศและการบริหารจัดการ (ข้อ 13–15)',
+        title: 'หมวดที่ 4: การสื่อสารและการตรวจวัดคุณภาพอากาศ (ข้อ 13–15)',
         badge: 'ตรวจวัด PM2.5',
         items: [
-          { no: 13, text: 'มีผู้รับผิดชอบดูแลห้องปลอดฝุ่นและมีแนวทางปฏิบัติชัดเจนในช่วงสถานการณ์ฝุ่น PM2.5 สูง' },
-          { no: 14, highlight: true, text: 'มีการตรวจวัดและติดตามค่าฝุ่น PM2.5 ภายในห้องอย่างสม่ำเสมอด้วยเครื่องวัดที่ได้มาตรฐาน' },
-          { no: 15, highlight: true, text: 'ค่าฝุ่น PM2.5 ภายในห้องอยู่ในเกณฑ์ปลอดภัย (เฉลี่ย 24 ชั่วโมงไม่เกิน 25 มคก./ลบ.ม. หรือลดลงอย่างชัดเจนเมื่อเทียบภายนอก)' }
+          { no: 13, text: 'มีป้ายสัญลักษณ์ "ห้องปลอดฝุ่น" และสื่อประชาสัมพันธ์แนวทางปฏิบัติตนเมื่อเข้าใช้บริการชัดเจนบริเวณหน้าห้อง' },
+          { no: 14, text: 'มีการตรวจวัดและบันทึกค่าฝุ่น PM2.5 ภายในห้องอย่างสม่ำเสมอด้วยเครื่องวัดฝุ่นที่ได้รับการสอบเทียบหรือตรวจสอบความถูกต้อง', highlight: true },
+          { no: 15, text: 'ค่าฝุ่น PM2.5 ภายในห้องอยู่ในเกณฑ์ปลอดภัย (เฉลี่ย 24 ชม. ไม่เกิน 25 มคก./ลบ.ม. หรือไม่เกิน 37.5 มคก./ลบ.ม. ในช่วงวิกฤต)', highlight: true }
         ]
       }
     ];
 
     // =========================================================================
-    // 2. APPLICATION STATE
+    // 2. RESPONSIVE STICKY OFFSET MANAGEMENT
     // =========================================================================
+    function updateStickyOffsets() {
+      const header = document.getElementById('appHeader');
+      if (header) {
+        const h = Math.ceil(header.getBoundingClientRect().height);
+        document.documentElement.style.setProperty('--header-h', `${h}px`);
+      }
+    }
+
+    function scrollToBudgetSummary() {
+      const el = document.getElementById('budgetSidebarAnchor');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE (PER-TAB ISOLATED FILTERS)
+    // =========================================================================
+    function createDefaultFilter() {
+      return { search: '', building: 'ALL', action: 'ALL', vuln: 'ALL', reg: 'ALL' };
+    }
+
     const state = {
       activeTab: 'executive',
       records: [],
-      filtered: [],
-      rawHeaders: [],
-      colMap: {},
-      fetchMethod: '',
+      tabFilters: {
+        priority: createDefaultFilter(),
+        audit: createDefaultFilter()
+      },
       lastUpdated: null,
       cadr: {
         ach: 5,
@@ -856,16 +878,14 @@
         diy_pos: 1603,
         vayu_fan: 50
       },
-      // แผนที่ผู้ใช้ปรับแต่งเองแยกตาม record.id
       customPlans: {}
     };
 
     // =========================================================================
-    // 3. PARSING & DATA CLEANING HELPERS
+    // 4. FORMATTING & SAFE HELPERS
     // =========================================================================
     function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -874,252 +894,32 @@
     }
 
     function formatNumber(val, decimals = 0) {
-      if (val === null || val === undefined || isNaN(val)) return '-';
-      return Number(val).toLocaleString('th-TH', {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return '-';
+      return num.toLocaleString('th-TH', {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals
       });
     }
 
+    function sumRooms(list) {
+      return list.reduce((acc, item) => acc + (item.subRoomCount || 1), 0);
+    }
+
     function normalizeText(val) {
-      return String(val || '').replace(/\uFEFF/g, '').replace(/\s+/g, ' ').trim();
-    }
-
-    function parseBooleanThai(val) {
-      const s = normalizeText(val).toLowerCase();
-      if (!s) return false;
-      // ตรวจคำปฏิเสธก่อนเสมอ เพื่อกันบั๊กคำว่า "ไม่มี..." ถูกตีความเป็น "มี"
-      if (
-        s === '-' || s === '0' || s === 'false' || s === 'no' || s === 'none' || s === 'n/a' ||
-        s.includes('ไม่มี') || s.includes('ไม่ใช่') || s.includes('ไม่ได้') || s.includes('ยังไม่') || s.includes('ไม่พบ')
-      ) {
-        return false;
-      }
-      if (
-        s.includes('มี') || s.includes('ใช่') || s === 'yes' || s === 'true' ||
-        s === '/' || s === '✓' || s === '✔' || s === 'x' ||
-        s.includes('positive') || s.includes('negative') || s.includes('diy') ||
-        s.includes('แอร์') || s.includes('ปรับอากาศ') || s.includes('ความดัน')
-      ) {
-        return true;
-      }
-      const num = parseFloat(s.replace(/,/g, ''));
-      return !isNaN(num) && num > 0;
-    }
-
-    function parseRegFlag(val) {
-      const s = normalizeText(val).toLowerCase();
-      if (!s) return false;
-      if (
-        s === '-' || s === '0' || s === 'false' || s === 'no' ||
-        s.includes('ไม่') || s.includes('ยัง')
-      ) {
-        return false;
-      }
-      if (
-        s.includes('68') || s.includes('69') || s.includes('ลงทะเบียน') || s.includes('ลงแล้ว') ||
-        s.includes('ผ่าน') || s.includes('ใช่') || s.includes('มี') ||
-        s === 'yes' || s === 'true' || s === '1' || s === '/' || s === '✓' || s === '✔'
-      ) {
-        return true;
-      }
-      return false;
-    }
-
-    function parseIntSafe(val) {
-      const s = normalizeText(val).toLowerCase();
-      if (!s || s === '-' || s.includes('ไม่มี') || s.includes('ไม่ได้')) return 0;
-      const m = s.replace(/,/g, '').match(/\d+/);
-      return m ? parseInt(m[0], 10) : 0;
-    }
-
-    function parseFloatSafe(val) {
-      const s = normalizeText(val);
-      if (!s || s === '-' || s.includes('ไม่มี')) return null;
-      const cleaned = s.replace(/,/g, '');
-      const m = cleaned.match(/\d+(\.\d+)?/);
-      if (!m) return null;
-      const n = parseFloat(m[0]);
-      return !isNaN(n) && n > 0 ? n : null;
-    }
-
-    // อ่านค่า CADR จากคอลัมน์ G รองรับทั้งตัวเลขเดี่ยว, 2,810, 300+400, 300x2, 300, 400
-    function parseCadrSafe(val) {
-      const raw = normalizeText(val);
-      if (!raw || raw === '-' || raw.includes('ไม่มี')) return null;
-
-      // ลบคอมมาคั่นหลักพัน (เช่น 2,810 -> 2810) แต่คงคอมมาคั่นรายการ (เช่น 300, 400)
-      const cleaned = raw.replace(/(\d),(\d{3})\b/g, '$1$2');
-
-      // แยกพจน์ที่คั่นด้วย +, ;, /, ขึ้นบรรทัดใหม่ หรือคอมมา
-      const parts = cleaned.split(/[+;\n,/]+/).map(p => p.trim()).filter(Boolean);
-      let total = 0;
-      let foundAny = false;
-
-      for (const part of parts) {
-        // รูปแบบคูณ เช่น 300x2 หรือ 2*400
-        const multMatch = part.match(/(\d+(?:\.\d+)?)\s*[xX*×]\s*(\d+(?:\.\d+)?)/);
-        if (multMatch) {
-          const a = parseFloat(multMatch[1]);
-          const b = parseFloat(multMatch[2]);
-          if (!isNaN(a) && !isNaN(b) && a > 0 && b > 0) {
-            total += a * b;
-            foundAny = true;
-            continue;
-          }
-        }
-        const numMatch = part.match(/\d+(?:\.\d+)?/);
-        if (numMatch) {
-          const n = parseFloat(numMatch[0]);
-          if (!isNaN(n) && n > 0) {
-            total += n;
-            foundAny = true;
-          }
-        }
-      }
-
-      return foundAny && total > 0 ? Math.round(total) : null;
-    }
-
-    // ตรวจจับจำนวนห้องย่อยจริงจากคอลัมน์หมายเหตุ (คอลัมน์ K) และชื่อห้อง
-    function detectSubRoomCount(roomName, remark) {
-      const sources = [normalizeText(remark), normalizeText(roomName)];
-      for (const txt of sources) {
-        if (!txt) continue;
-
-        // 1) รูปแบบระบุชัดเจน: รวม X ห้อง / ทั้งหมด X ห้อง / จำนวน X ห้อง / มี X ห้อง
-        const explicit = txt.match(/(?:รวม|ทั้งหมด|จำนวน|มี)\s*(\d+)\s*ห้อง/);
-        if (explicit) {
-          const n = parseInt(explicit[1], 10);
-          if (n >= 1 && n <= 200) return n;
-        }
-
-        // 2) รูปแบบในวงเล็บ: (12 ห้อง) หรือ (3 ห้อง)
-        const paren = txt.match(/\(\s*(\d+)\s*ห้อง\s*\)/);
-        if (paren) {
-          const n = parseInt(paren[1], 10);
-          if (n >= 1 && n <= 200) return n;
-        }
-
-        // 3) รูปแบบทั่วไป: "12 ห้อง", "3 ห้องย่อย" (ตัวเลขอยู่หน้าคำว่า ห้อง)
-        const general = txt.match(/(?:^|[\s,;:\-])(\d+)\s*ห้อง(?:ย่อย|พิเศษ|ตรวจ|แยก)?(?=$|[\s,;:\)\-])/) ||
-                        txt.match(/(\d+)\s*ห้อง/);
-        if (general) {
-          const n = parseInt(general[1], 10);
-          if (n >= 2 && n <= 200) return n;
-        }
-      }
-      return 1;
-    }
-
-    // จัดระดับความเปราะบาง 1-4 (คลินิกมลพิษอยู่ระดับ 3 ตามที่ตกลงไว้)
-    function classifyVulnerability(roomName, building, groupText) {
-      const txt = `${roomName} ${building} ${groupText}`.toLowerCase();
-
-      // ระดับ 1: วิกฤต / ฉุกเฉิน / หอผู้ป่วยใน / ทารก / ผ่าตัด / แยกโรค
-      const lv1Keys = [
-        'icu', 'nicu', 'picu', 'ccu', 'er', 'ฉุกเฉิน', 'อุบัติเหตุ', 'ผ่าตัด', 'strerile', 'sterile',
-        'ห้องคลอด', 'lr', 'ทารก', 'หอผู้ป่วย', 'ward', 'ผู้ป่วยใน', 'พิเศษ', 'f6', 'f7', 'mb6', 'mb7',
-        'ไตเทียม', 'เคมีบำบัด', 'ส่องกล้อง', 'tb', 'แยกโรค', 'วิกฤต', 'หัวใจ', 'stroke', 'กุมาร', 'เด็ก'
-      ];
-      if (lv1Keys.some(k => txt.includes(k))) return 1;
-
-      // ระดับ 3 (ตรวจคลินิกมลพิษก่อน เพื่อไม่ให้จับคำว่า คลินิก ไปอยู่ระดับ 2)
-      if (txt.includes('มลพิษ') || txt.includes('คลินิกมลพิษ')) return 3;
-
-      // ระดับ 2: กลุ่มเสี่ยง / คลินิกเฉพาะทาง / ทันตกรรม / ตรวจโรค
-      const lv2Keys = [
-        'ผู้สูงอายุ', 'ตั้งครรภ์', 'ฝากครรภ์', 'anc', 'หอบหืด', 'ปอด', 'copd', 'ทันตกรรม', 'ห้องฟัน', 'ฟัน',
-        'กายภาพ', 'รังสี', 'x-ray', 'xray', 'ชันสูตร', 'lab', 'เภสัช', 'จ่ายยา', 'ตรวจโรค', 'คัดกรอง',
-        'เจาะเลือด', 'ทำแผล', 'คลินิก', 'opd', 'ผู้ป่วยนอก', 'เวชศาสตร์'
-      ];
-      if (lv2Keys.some(k => txt.includes(k))) return 2;
-
-      // ระดับ 3: พื้นที่บริการทั่วไป / โถงพักคอย
-      const lv3Keys = [
-        'โถง', 'พักคอย', 'รอตรวจ', 'เวชระเบียน', 'การเงิน', 'ประชาสัมพันธ์', 'บริการ', 'รับ-ส่ง', 'บัตร'
-      ];
-      if (lv3Keys.some(k => txt.includes(k))) return 3;
-
-      // ระดับ 4: สำนักงาน / สนับสนุน / อื่นๆ
-      return 4;
-    }
-
-    // คำนวณจำนวนชุด DIY Positive (NARIT: 260 ลบ.ม./ชม./ชุด • 52.5 ลบ.ม. × 5 ACH = 262.5 ใช้ 1 ชุด)
-    function calcDiySetsNeeded(cadrNeed) {
-      if (!cadrNeed || cadrNeed <= 0) return 0;
-      return Math.max(1, Math.ceil((cadrNeed / DIY_POS_CADR) - 0.03));
-    }
-
-    // ตรวจจับการจับคู่คอลัมน์อัตโนมัติ (ป้องกันการจับข้ามคอลัมน์)
-    function detectColumnMap(headers) {
-      const hNorm = headers.map(h => normalizeText(h).toLowerCase());
-      const used = new Set();
-
-      function findCol(matchFn, fallbackIdx = -1) {
-        for (let i = 0; i < hNorm.length; i++) {
-          if (used.has(i)) continue;
-          if (matchFn(hNorm[i], i)) {
-            used.add(i);
-            return i;
-          }
-        }
-        if (fallbackIdx >= 0 && fallbackIdx < hNorm.length && !used.has(fallbackIdx)) {
-          used.add(fallbackIdx);
-          return fallbackIdx;
-        }
-        return -1;
-      }
-
-      const map = {};
-      map.timestamp = findCol(h => h.includes('ประทับเวลา') || h.includes('timestamp'));
-      map.building = findCol(h => h.includes('อาคาร') || h.includes('ตึก') || h.includes('สถานที่'));
-      map.room = findCol(h =>
-        (h.includes('ชื่อ/รายละเอียด') || h.includes('ชื่อห้อง') || h.includes('รายละเอียดห้อง') || h.includes('หน่วยงาน')) &&
-        !h.includes('ลงทะเบียน') && !h.includes('68') && !h.includes('69') && !h.includes('หมายเหตุ')
-      );
-      map.system = findCol(h => h.includes('ระบบปรับอากาศ') || h.includes('อุปกรณ์กรองฝุ่น') || h.includes('ระบบที่มี'));
-      map.existingCadr = findCol(h => h.includes('cadr'), 6); // คอลัมน์ G (index 6) เป็น fallback
-      map.purifierCount = findCol(h =>
-        (h.includes('เครื่องฟอก') || h.includes('ฟอกอากาศ')) && !h.includes('cadr') && !h.includes('ระบบปรับอากาศ')
-      );
-      map.hasAC = findCol(h =>
-        (h.includes('เครื่องปรับอากาศ') || h.includes('แอร์')) && !h.includes('ระบบปรับอากาศ') && !h.includes('อุปกรณ์กรองฝุ่น')
-      );
-      map.diyPos = findCol(h => h.includes('diy'));
-      map.positive = findCol(h =>
-        (h.includes('positive') || h.includes('ความดันบวก')) && !h.includes('diy') && !h.includes('ระบบปรับอากาศ')
-      );
-      map.negative = findCol(h =>
-        (h.includes('negative') || h.includes('ความดันลบ')) && !h.includes('ระบบปรับอากาศ')
-      );
-      map.remark = findCol(h => h.includes('หมายเหตุ') || h.includes('remark') || h.includes('note'));
-      map.reg68 = findCol(h => (h.includes('68') || h.includes('2568')) && (h.includes('ลงทะเบียน') || h.includes('ปลอดฝุ่น') || h.includes('ปี')));
-      map.reg69 = findCol(h => (h.includes('69') || h.includes('2569')) && (h.includes('ลงทะเบียน') || h.includes('ปลอดฝุ่น') || h.includes('ปี')));
-      map.volume = findCol(h => h.includes('ปริมาตร') || h.includes('ลบ.ม') || h.includes('m3') || h.includes('volume'));
-      map.area = findCol(h => h.includes('พื้นที่') || h.includes('ตร.ม') || h.includes('m2') || h.includes('area'));
-      map.width = findCol(h => h.includes('กว้าง'));
-      map.length = findCol(h => h.includes('ยาว'));
-      map.height = findCol(h => h.includes('สูง'));
-      map.group = findCol(h => h.includes('กลุ่ม') || h.includes('เปราะบาง') || h.includes('ประเภทผู้ป่วย'));
-
-      return map;
-    }
-
-    function getCell(row, idx) {
-      if (idx < 0 || idx >= row.length) return '';
-      return row[idx] === null || row[idx] === undefined ? '' : String(row[idx]);
+      return String(val ?? '').replace(/\s+/g, ' ').trim();
     }
 
     // =========================================================================
-    // 4. GOOGLE SHEETS LIVE FETCH (CSV EXPORT -> GVIZ CSV -> JSONP FALLBACK)
+    // 5. GOOGLE SHEET LIVE DATA FETCHING (SHEET: การตอบแบบฟอร์ม 1)
     // =========================================================================
-    function parseCSV(text) {
+    function parseCsvMatrix(csvText) {
       const rows = [];
       let row = [];
       let cell = '';
       let inQuotes = false;
 
+      const text = String(csvText || '').replace(/^\uFEFF/, '');
       for (let i = 0; i < text.length; i++) {
         const ch = text[i];
         const next = text[i + 1];
@@ -1155,7 +955,6 @@
           }
         }
       }
-
       if (cell.length > 0 || row.length > 0) {
         row.push(cell);
         rows.push(row);
@@ -1163,58 +962,65 @@
       return rows;
     }
 
-    async function fetchTextWithTimeout(url, timeoutMs = 12000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
-          throw new Error('ได้รับหน้าล็อกอินแทนข้อมูล CSV (ชีตอาจไม่ได้เปิดแชร์สาธารณะ)');
-        }
-        return text;
-      } finally {
-        clearTimeout(timer);
+    async function fetchCsvUrl(url) {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      if (!text || /^\s*<!doctype html/i.test(text) || /accounts\.google\.com/i.test(text)) {
+        throw new Error('ไม่ได้รับสิทธิ์เข้าถึงข้อมูล CSV');
       }
+      const matrix = parseCsvMatrix(text);
+      if (matrix.length < 2) throw new Error('ข้อมูลในตารางว่างเปล่า');
+      return matrix;
     }
 
     function fetchGoogleSheetViaJSONP() {
       return new Promise((resolve, reject) => {
-        const cbName = '__gsheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
+        const cbName = '__gvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        let script = null;
         let timer = null;
 
         function cleanup() {
           if (timer) clearTimeout(timer);
-          if (script.parentNode) script.parentNode.removeChild(script);
-          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script && script.parentNode) script.parentNode.removeChild(script);
+          try {
+            delete window[cbName];
+          } catch (e) {
+            window[cbName] = undefined;
+          }
         }
 
         window[cbName] = function (resp) {
           cleanup();
           try {
             if (!resp || resp.status === 'error' || !resp.table) {
-              reject(new Error('Google Visualization ส่งกลับข้อผิดพลาด'));
-              return;
+              return reject(new Error('ไม่สามารถอ่านตารางข้อมูลได้'));
             }
             const cols = resp.table.cols || [];
+            const rawRows = resp.table.rows || [];
             const headers = cols.map(c => normalizeText(c.label || ''));
-            const rows = (resp.table.rows || []).map(r =>
-              (r.c || []).map(cell => {
-                if (!cell) return '';
-                if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== '') return String(cell.f);
-                if (cell.v !== undefined && cell.v !== null) return String(cell.v);
-                return '';
-              })
-            );
-            // กรณี headers ว่างทั้งหมด ให้ดึงแถวแรกเป็นหัวตาราง
-            const hasHeaderText = headers.some(h => h.length > 0);
-            if (!hasHeaderText && rows.length > 0) {
-              resolve([rows[0], ...rows.slice(1)]);
-            } else {
-              resolve([headers, ...rows]);
+            const hasHeaderLabels = headers.some(h => h.length > 0);
+            const matrix = [];
+
+            if (hasHeaderLabels) {
+              matrix.push(headers);
             }
+            rawRows.forEach(r => {
+              const rowArr = cols.map((_, idx) => {
+                const cell = r.c && r.c[idx];
+                if (!cell) return '';
+                if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== '') {
+                  return String(cell.f);
+                }
+                return cell.v !== undefined && cell.v !== null ? String(cell.v) : '';
+              });
+              matrix.push(rowArr);
+            });
+
+            if (matrix.length < 2) {
+              return reject(new Error('ไม่พบแถวข้อมูลในตาราง'));
+            }
+            resolve(matrix);
           } catch (err) {
             reject(err);
           }
@@ -1222,427 +1028,610 @@
 
         timer = setTimeout(() => {
           cleanup();
-          reject(new Error('เชื่อมต่อ Google Sheet เกินเวลาที่กำหนด (Timeout)'));
+          reject(new Error('หมดเวลาเชื่อมต่อข้อมูล'));
         }, 12000);
 
-        script.onerror = function () {
+        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&sheet=${encodeURIComponent(SHEET_NAME)}&headers=1&_t=${Date.now()}`;
+        script = document.createElement('script');
+        script.src = url;
+        script.onerror = () => {
           cleanup();
-          reject(new Error('ไม่สามารถโหลดสคริปต์ JSONP จาก Google Sheets ได้'));
+          reject(new Error('ไม่สามารถโหลดสคริปต์ดึงข้อมูลได้'));
         };
-
-        const ts = Date.now();
-        script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cbName}&sheet=${encodeURIComponent(SHEET_NAME)}&headers=1&_ts=${ts}`;
-        document.body.appendChild(script);
+        document.head.appendChild(script);
       });
     }
 
     async function fetchSheetMatrix() {
       const ts = Date.now();
+      const exportUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}&_t=${ts}`;
+      const gvizCsvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}&headers=1&_t=${ts}`;
+
       const errors = [];
-
-      // 1) Export CSV (ตรงคอลัมน์ 100% ไม่ตัดชนิดข้อมูลปนกัน)
       try {
-        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}&_ts=${ts}`;
-        const csv = await fetchTextWithTimeout(url);
-        const matrix = parseCSV(csv);
-        if (matrix.length >= 2) {
-          state.fetchMethod = 'Google Sheets Export CSV';
-          return matrix;
-        }
+        return await fetchCsvUrl(exportUrl);
       } catch (e) {
-        errors.push(`Export CSV: ${e.message}`);
+        errors.push(e.message);
       }
-
-      // 2) GViz CSV (ระบุชื่อชีต + headers=1)
       try {
-        const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}&headers=1&_ts=${ts}`;
-        const csv = await fetchTextWithTimeout(url);
-        const matrix = parseCSV(csv);
-        if (matrix.length >= 2) {
-          state.fetchMethod = 'Google Visualization CSV';
-          return matrix;
-        }
+        return await fetchCsvUrl(gvizCsvUrl);
       } catch (e) {
-        errors.push(`GViz CSV: ${e.message}`);
+        errors.push(e.message);
       }
-
-      // 3) GViz JSONP (ข้ามข้อจำกัด CORS)
       try {
-        const matrix = await fetchGoogleSheetViaJSONP();
-        if (matrix.length >= 2) {
-          state.fetchMethod = 'Google Visualization JSONP';
-          return matrix;
-        }
+        return await fetchGoogleSheetViaJSONP();
       } catch (e) {
-        errors.push(`GViz JSONP: ${e.message}`);
+        errors.push(e.message);
       }
-
-      throw new Error(errors.join(' | '));
+      throw new Error(`ไม่สามารถเชื่อมต่อข้อมูลได้ (${errors.join(' / ')})`);
     }
 
     // =========================================================================
-    // 5. RECORD PROCESSING & EVALUATION LOGIC
+    // 6. COLUMN MAPPING, DATA CLEANING & CLASSIFICATION LOGIC
     // =========================================================================
+    function detectColumnMap(headers) {
+      const norm = headers.map(h => normalizeText(h).toLowerCase());
+
+      function findCol(predicate) {
+        return norm.findIndex((h, idx) => predicate(h, idx));
+      }
+
+      const colSystemAll = findCol(h =>
+        h.includes('ระบบปรับอากาศ') || h.includes('อุปกรณ์กรองฝุ่น') || (h.includes('ระบบ') && h.includes('อุปกรณ์'))
+      );
+
+      const colBuilding = findCol(h => h.includes('อาคาร') || h.includes('ตึก'));
+
+      const colRoom = findCol((h, idx) =>
+        idx !== colBuilding &&
+        !h.includes('ลงทะเบียน') &&
+        !h.includes('ขึ้นทะเบียน') &&
+        (h.includes('ชื่อ') || h.includes('รายละเอียดห้อง') || h.includes('หน่วยงาน') || h.includes('แผนก') || h === 'ห้อง')
+      );
+
+      const colAC = findCol((h, idx) =>
+        idx !== colSystemAll &&
+        (h.includes('เครื่องปรับอากาศ') || h.includes('แอร์'))
+      );
+
+      const colPurifier = findCol((h, idx) =>
+        idx !== colSystemAll &&
+        !h.includes('cadr') &&
+        (h.includes('เครื่องฟอก') || h.includes('ฟอกอากาศ'))
+      );
+
+      let colCadr = findCol((h, idx) =>
+        idx !== colSystemAll &&
+        (h.includes('cadr') || h.includes('อัตราการสร้างอากาศบริสุทธิ์') || h.includes('ลบ.ม./ชม'))
+      );
+      // รองรับกรณีแทรกคอลัมน์ G (index 6) เป็นค่า CADR แต่หัวคอลัมน์สั้น
+      if (colCadr === -1 && norm.length > 6 && !norm[6].includes('positive') && !norm[6].includes('negative') && !norm[6].includes('หมายเหตุ') && !norm[6].includes('ลงทะเบียน')) {
+        if (norm[6] === '' || norm[6].includes('กำลัง') || norm[6].includes('ประสิทธิภาพ') || norm[6].includes('อัตรา')) {
+          colCadr = 6;
+        }
+      }
+
+      const colDiyPos = findCol((h, idx) =>
+        idx !== colSystemAll &&
+        h.includes('diy')
+      );
+
+      const colPositive = findCol((h, idx) =>
+        idx !== colSystemAll &&
+        idx !== colDiyPos &&
+        !h.includes('diy') &&
+        (h.includes('positive') || h.includes('ความดันบวก') || h.includes('แรงดันบวก'))
+      );
+
+      const colNegative = findCol((h, idx) =>
+        idx !== colSystemAll &&
+        (h.includes('negative') || h.includes('ความดันลบ') || h.includes('แรงดันลบ'))
+      );
+
+      const colRemark = findCol(h => h.includes('หมายเหตุ') || h.includes('เพิ่มเติม') || h.includes('remark'));
+      const colWidth = findCol(h => h.includes('กว้าง'));
+      const colLength = findCol(h => h.includes('ยาว'));
+      const colHeight = findCol(h => h.includes('สูง'));
+      const colArea = findCol(h => h.includes('พื้นที่') || h.includes('ตร.ม'));
+      const colVolume = findCol(h => h.includes('ปริมาตร') || h.includes('ลบ.ม') || h.includes('ลูกบาศก์'));
+
+      const colReg68 = findCol(h => (h.includes('ทะเบียน') || h.includes('ปี')) && (h.includes('68') || h.includes('2568')));
+      const colReg69 = findCol(h => (h.includes('ทะเบียน') || h.includes('ปี')) && (h.includes('69') || h.includes('2569')));
+
+      return {
+        building: colBuilding,
+        room: colRoom,
+        systemAll: colSystemAll,
+        ac: colAC,
+        purifier: colPurifier,
+        cadr: colCadr,
+        positive: colPositive,
+        negative: colNegative,
+        diyPos: colDiyPos,
+        remark: colRemark,
+        width: colWidth,
+        length: colLength,
+        height: colHeight,
+        area: colArea,
+        volume: colVolume,
+        reg68: colReg68,
+        reg69: colReg69
+      };
+    }
+
+    function isNegativeWord(val) {
+      const s = normalizeText(val).toLowerCase();
+      if (!s || s === '-' || s === '0' || s === 'false' || s === 'no' || s === 'n/a' || s === 'null') return true;
+      if (/^(ไม่|ไม่มี|ยังไม่|ไม่เคย|งด|none)/i.test(s)) return true;
+      return false;
+    }
+
+    function parsePresence(val) {
+      const s = normalizeText(val).toLowerCase();
+      if (isNegativeWord(s)) return false;
+      const numMatch = s.match(/[\d,.]+/);
+      if (numMatch) {
+        const n = parseFloat(numMatch[0].replace(/,/g, ''));
+        if (Number.isFinite(n)) return n > 0;
+      }
+      return /(มี|ใช่|yes|true|positive|negative|diy|แอร์|เครื่องปรับอากาศ|✓|✔|\/|x)/i.test(s);
+    }
+
+    function parseCountSafe(val) {
+      const s = normalizeText(val).toLowerCase();
+      if (isNegativeWord(s)) return 0;
+      const numMatch = s.match(/[\d,.]+/);
+      if (numMatch) {
+        const n = parseFloat(numMatch[0].replace(/,/g, ''));
+        return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+      }
+      if (/(มี|ใช่|yes|true|✓|✔)/i.test(s)) return 1;
+      return 0;
+    }
+
+    function parseFloatSafe(val) {
+      const s = normalizeText(val).replace(/,/g, '');
+      if (!s || isNegativeWord(s)) return null;
+      const m = s.match(/-?\d+(\.\d+)?/);
+      if (!m) return null;
+      const n = parseFloat(m[0]);
+      return Number.isFinite(n) && n > 0 ? n : null;
+    }
+
+    // รองรับค่า CADR หลายรูปแบบ เช่น "400", "300+400", "300x2", "2*400", "300, 400"
+    function parseCadrSafe(val) {
+      const raw = normalizeText(val).replace(/,/g, '');
+      if (!raw || isNegativeWord(raw)) return null;
+
+      // กรณีมีเครื่องหมายคูณ เช่น 300x2 หรือ 2*400
+      const multParts = raw.split(/[+;/\s]+/).filter(Boolean);
+      let total = 0;
+      let foundAny = false;
+
+      for (const part of multParts) {
+        const mulMatch = part.match(/^(\d+(?:\.\d+)?)\s*[xX×*]\s*(\d+(?:\.\d+)?)$/);
+        if (mulMatch) {
+          const a = parseFloat(mulMatch[1]);
+          const b = parseFloat(mulMatch[2]);
+          if (Number.isFinite(a) && Number.isFinite(b) && a > 0 && b > 0) {
+            total += a * b;
+            foundAny = true;
+            continue;
+          }
+        }
+        const single = part.match(/\d+(?:\.\d+)?/);
+        if (single) {
+          const n = parseFloat(single[0]);
+          if (Number.isFinite(n) && n > 0) {
+            total += n;
+            foundAny = true;
+          }
+        }
+      }
+
+      return foundAny && total > 0 ? Math.round(total) : null;
+    }
+
+    function parseRegistrationFlag(val, yearShort) {
+      const s = normalizeText(val).toLowerCase();
+      if (isNegativeWord(s)) return false;
+      if (s.includes(String(yearShort)) || s.includes('25' + yearShort)) return true;
+      if (/(ลงทะเบียน|ขึ้นทะเบียน|ผ่าน|ใช่|มี|yes|true|✓|✔|\/|1)/i.test(s)) return true;
+      return false;
+    }
+
+    // นับจำนวนห้องย่อยจริงจากคอลัมน์ K (หมายเหตุ) และชื่อห้อง
+    function detectSubRoomCount(roomName, remark) {
+      const rText = normalizeText(remark);
+      const nText = normalizeText(roomName);
+
+      // 1) รูปแบบชัดเจนในหมายเหตุ เช่น "รวม 3 ห้อง", "จำนวน 12 ห้อง", "มี 4 ห้อง", "(12 ห้อง)"
+      const remarkMatch = rText.match(/(?:รวม|จำนวน|มี|ทั้งหมด)?\s*(\d+)\s*ห้อง/);
+      if (remarkMatch) {
+        const count = parseInt(remarkMatch[1], 10);
+        if (Number.isFinite(count) && count >= 1 && count <= 200) return count;
+      }
+
+      // 2) รูปแบบระบุในชื่อห้อง เช่น "(12 ห้อง)" หรือ "12 ห้อง"
+      const nameCountMatch = nText.match(/(?:รวม|จำนวน|มี)?\s*\(?(\d+)\s*ห้อง\)?/);
+      if (nameCountMatch) {
+        const count = parseInt(nameCountMatch[1], 10);
+        if (Number.isFinite(count) && count >= 1 && count <= 200) return count;
+      }
+
+      // 3) กรณีระบุเลขห้องเรียงกันในชื่อ เช่น "ห้องฟัน ห้อง 1 2 7" หรือ "ห้อง 3,4,5,6"
+      const listMatch = nText.match(/ห้อง\s*((?:\d+[\s,และ-]+)+\d+)/);
+      if (listMatch) {
+        const nums = listMatch[1].match(/\d+/g);
+        if (nums && nums.length >= 2 && nums.length <= 30) return nums.length;
+      }
+
+      return 1;
+    }
+
+    function cleanSpelling(text) {
+      let s = normalizeText(text);
+      if (!s) return '';
+      s = s.replace(/Strerile/gi, 'Sterile')
+           .replace(/Postive/gi, 'Positive')
+           .replace(/Negtive/gi, 'Negative');
+      return s;
+    }
+
+    // จัดระดับความเปราะบาง 1 -> 4 (คลินิกมลพิษอยู่ระดับ 3 ตามที่ตกลงไว้)
+    function classifyVulnerability(roomName, buildingName, remark) {
+      const text = `${roomName} ${buildingName} ${remark}`.toLowerCase();
+
+      // ระดับ 3 กรณีเฉพาะ: คลินิกมลพิษ
+      if (/(คลินิกมลพิษ|มลพิษ)/.test(text)) {
+        return 3;
+      }
+
+      // ระดับ 1: วิกฤต / ฉุกเฉิน / หอผู้ป่วยใน / ผ่าตัด / ทารก / ไตเทียม / แยกโรค
+      if (/(icu|nicu|picu|ccu|er\b|ฉุกเฉิน|อุบัติเหตุ|ผ่าตัด|\bor\b|sterile|ห้องคลอด|\blr\b|ไตเทียม|ฟอกไต|หอผู้ป่วย|ward|ผู้ป่วยใน|พิเศษ\s*f|พิเศษชั้น|f6|f7|mb6|mb7|ทารก|แรกเกิด|หลังคลอด|เคมีบำบัด|ส่องกล้อง|แยกผู้ป่วย|ห้องแยก|วัณโรค|tb\b|ผู้ป่วยหนัก)/.test(text)) {
+        return 1;
+      }
+
+      // ระดับ 2: กลุ่มเสี่ยง / คลินิกเฉพาะทาง / ทันตกรรม / แม่และเด็ก / ผู้สูงอายุ
+      if (/(anc|ฝากครรภ์|คลินิกเด็ก|wcc|หอบหืด|copd|โรคหัวใจ|เบาหวาน|ความดัน|คลินิกพิเศษ|เฉพาะทาง|ทันตกรรม|ห้องฟัน|ฟัน|กายภาพ|ฟื้นฟู|ผู้สูงอายุ|จิตเวช|คลินิกตา|หู\s*คอ\s*จมูก|นรีเวช|สูติ|รังสี|เอกซเรย์|x-ray|ตรวจภายใน|ทำแผล|ฉีดยา)/.test(text)) {
+        return 2;
+      }
+
+      // ระดับ 3: บริการผู้ป่วยนอกทั่วไป / โถงพักคอย / ห้องยา / ห้องตรวจทั่วไป
+      if (/(opd|ผู้ป่วยนอก|โถง|พักคอย|รอตรวจ|จ่ายยา|ห้องยา|เภสัช|เวชระเบียน|บัตร|คัดกรอง|ซักประวัติ|การเงิน|เจาะเลือด|ชันสูตร|lab|ตรวจโรค|คลินิก|บริการ)/.test(text)) {
+        return 3;
+      }
+
+      // ระดับ 4: สำนักงาน / สนับสนุน
+      return 4;
+    }
+
+    // คำนวณจำนวนชุด DIY Positive (NARIT: 260 ลบ.ม./ชม. ต่อ 1 ชุด, 52.5 ลบ.ม. @ 5 ACH = 1 ชุด)
+    function calcDiyPosSetsNeeded(requiredCadr) {
+      if (requiredCadr === null || requiredCadr <= 0) return 1;
+      // เผื่อค่าคลาดเคลื่อนปัดเศษ 2% ให้ 52.5 * 5 = 262.5 ลบ.ม./ชม. ใช้ 1 ชุดตามตาราง NARIT พอดี
+      if (requiredCadr <= DIY_POS_CADR * 1.02) return 1;
+      return Math.max(1, Math.ceil((requiredCadr * 0.98) / DIY_POS_CADR));
+    }
+
+    // คำนวณสถานะและค่า CADR ใหม่ทุกครั้งเมื่อเปลี่ยนเกณฑ์ ACH หรือขนาดเครื่องฟอก
+    function recomputeRecordMetrics(r) {
+      const ach = state.cadr.ach;
+      const unitCadr = state.cadr.unitCadr;
+      const u = r.subRoomCount || 1;
+
+      const hasAnyPositive = r.hasPositive || r.diyPositiveCount > 0;
+
+      // 1) กรณีมี Positive Pressure (ทั้งระบบอาคารและ DIY Positive ที่ติดตั้งแล้ว)
+      // ถือว่าผ่านเกณฑ์พร้อมใช้งานทันที ไม่ต้องขึ้นกับค่า CADR
+      if (hasAnyPositive && !r.hasNegative) {
+        r.notNeedCadr = true;
+        r.requiredCadr = null;
+        r.effectiveCadr = null;
+        r.shortfallCadr = 0;
+        r.shortfallPurifiers = 0;
+        r.shortfallPurifiersTotal = 0;
+        r.diySetsNeeded = 0;
+        r.diySetsNeededTotal = 0;
+        r.isReady = true;
+        r.needsUpgrade = false;
+        r.actionCode = 'READY_POS';
+        r.actionLabel = r.hasPositive ? 'ผ่านแล้ว (Positive Pressure)' : 'ผ่านแล้ว (DIY Positive)';
+        r.actionBadgeCls = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        r.recommendationDetail = 'มีระบบความดันบวก (Positive Pressure) ติดตั้งอยู่แล้ว ถือว่าผ่านเกณฑ์พร้อมรับสถานการณ์ฝุ่น PM2.5 ไม่ต้องคำนวณ CADR หรือจัดหาอุปกรณ์เพิ่ม';
+        r.sortScore = 900 + r.vulnLevel;
+        return;
+      }
+
+      // 2) ห้องที่ต้องคำนวณ CADR (ไม่มี Positive)
+      r.notNeedCadr = false;
+      r.requiredCadr = r.volume !== null ? Math.round(r.volume * ach) : null;
+
+      // ค่า CADR ที่มีอยู่เดิม (ต่อ 1 ห้อง)
+      const baseExistingCadr = r.hasExplicitCadr
+        ? (r.existingCadr || 0)
+        : (r.purifierCount > 0 ? r.purifierCount * unitCadr : 0);
+      r.effectiveCadr = baseExistingCadr;
+
+      if (r.requiredCadr !== null) {
+        // เผื่อค่าคลาดเคลื่อน 2% ตามฐาน NARIT (เช่น 260 เทียบ 262.5)
+        const deficit = r.effectiveCadr >= r.requiredCadr * 0.98 ? 0 : Math.max(0, r.requiredCadr - r.effectiveCadr);
+        r.shortfallCadr = Math.round(deficit);
+        r.shortfallPurifiers = deficit > 0 ? Math.ceil(deficit / unitCadr) : 0;
+        r.shortfallPurifiersTotal = r.shortfallPurifiers * u;
+        r.diySetsNeeded = calcDiyPosSetsNeeded(deficit > 0 ? deficit : r.requiredCadr);
+        r.diySetsNeededTotal = r.diySetsNeeded * u;
+      } else {
+        r.shortfallCadr = null;
+        r.shortfallPurifiers = 1;
+        r.shortfallPurifiersTotal = u;
+        r.diySetsNeeded = 1;
+        r.diySetsNeededTotal = u;
+      }
+
+      // 3) จัดหมวดหมู่แนวทางการปรับปรุง
+      if (r.hasNegative) {
+        r.isReady = false;
+        r.needsUpgrade = true;
+        r.actionCode = 'NEG_WARNING';
+        r.actionLabel = 'เฝ้าระวัง Negative Pressure';
+        r.actionBadgeCls = 'bg-purple-50 text-purple-800 border-purple-200';
+        r.recommendationDetail = 'ห้ามเปิดระบบแรงดันลบในช่วงค่าฝุ่น PM2.5 สูง เพราะจะดูดฝุ่นจากภายนอกเข้าสู่ห้อง ให้ปิดระบบแรงดันลบชั่วคราวแล้วใช้แผ่นกรอง HEPA ที่เครื่องปรับอากาศหรือเครื่องฟอกอากาศแทน';
+        r.sortScore = r.vulnLevel * 100 + 10;
+      } else if (!r.hasAC) {
+        r.isReady = false;
+        r.needsUpgrade = true;
+        r.actionCode = 'NEED_DIY_POS';
+        r.actionLabel = 'ไม่มีแอร์ • แนะนำ DIY Positive';
+        r.actionBadgeCls = 'bg-orange-50 text-orange-800 border-orange-200';
+        r.recommendationDetail = `ห้องไม่มีเครื่องปรับอากาศ แนะนำติดตั้งชุด DIY Positive Pressure (NARIT 260 ลบ.ม./ชม./ชุด) จำนวน ${r.diySetsNeeded} ชุด${u > 1 ? `/ห้อง (รวม ${r.diySetsNeededTotal} ชุด)` : ''} เพื่อเติมอากาศสะอาดขณะปิดประตู-หน้าต่าง`;
+        r.sortScore = r.vulnLevel * 100 + 20;
+      } else if (r.volume === null) {
+        r.isReady = false;
+        r.needsUpgrade = true;
+        r.actionCode = 'CHECK_VOL';
+        r.actionLabel = 'มีแอร์ • รอวัดขนาดห้อง';
+        r.actionBadgeCls = 'bg-amber-50 text-amber-800 border-amber-200';
+        r.recommendationDetail = 'ยังไม่ได้ระบุขนาดหรือปริมาตรห้องในแบบสำรวจ ควรสำรวจขนาดห้องเพื่อคำนวณค่า CADR ที่แม่นยำ เบื้องต้นสามารถติดแผ่น HEPA ที่แอร์หรือเตรียมเครื่องฟอกอากาศรองรับ';
+        r.sortScore = r.vulnLevel * 100 + 40;
+      } else if (r.shortfallCadr === 0 && (r.purifierCount > 0 || r.hasExplicitCadr)) {
+        r.isReady = true;
+        r.needsUpgrade = false;
+        r.actionCode = 'READY_CADR';
+        r.actionLabel = 'พร้อมแล้ว (CADR ถึงเกณฑ์)';
+        r.actionBadgeCls = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        r.recommendationDetail = `มีเครื่องปรับอากาศและเครื่องฟอกอากาศที่มีค่า CADR รวม ${formatNumber(r.effectiveCadr)} ลบ.ม./ชม. ซึ่งเพียงพอต่อเกณฑ์ ${ach} ACH (${formatNumber(r.requiredCadr)} CADR) แล้ว`;
+        r.sortScore = 950 + r.vulnLevel;
+      } else {
+        r.isReady = false;
+        r.needsUpgrade = true;
+        r.actionCode = 'AC_GROUP';
+        r.actionLabel = r.purifierCount > 0 || r.hasExplicitCadr ? 'มีแอร์ • เติม CADR เพิ่ม' : 'มีแอร์ • ติด HEPA / ฟอกอากาศ';
+        r.actionBadgeCls = 'bg-sky-50 text-sky-800 border-sky-200';
+        r.recommendationDetail = `ห้องมีเครื่องปรับอากาศ ต้องการค่า CADR รวม ${formatNumber(r.requiredCadr)} ลบ.ม./ชม. (ขาดอีก ${formatNumber(r.shortfallCadr)} CADR) แนะนำจัดหาเครื่องฟอกอากาศเพิ่ม ${r.shortfallPurifiers} เครื่อง${u > 1 ? `/ห้อง (รวม ${r.shortfallPurifiersTotal} เครื่อง)` : ''} หรือติดแผ่น HEPA ที่แอร์กรณีจำกัดงบประมาณ`;
+        r.sortScore = r.vulnLevel * 100 + 30;
+      }
+    }
+
     function buildRecordsFromMatrix(matrix) {
-      const headers = (matrix[0] || []).map(h => normalizeText(h));
-      state.rawHeaders = headers;
-      const map = detectColumnMap(headers);
-      state.colMap = map;
-
+      const headers = matrix[0] || [];
+      const col = detectColumnMap(headers);
       const records = [];
+
       for (let i = 1; i < matrix.length; i++) {
-        const row = matrix[i];
-        if (!row || row.every(c => !normalizeText(c))) continue;
+        const row = matrix[i] || [];
+        const getVal = (idx) => (idx >= 0 && idx < row.length ? normalizeText(row[idx]) : '');
 
-        const roomRaw = normalizeText(getCell(row, map.room));
-        const buildingRaw = normalizeText(getCell(row, map.building));
-        if (!roomRaw && !buildingRaw) continue;
+        const rawBuilding = cleanSpelling(getVal(col.building));
+        const rawRoom = cleanSpelling(getVal(col.room));
+        const rawRemark = cleanSpelling(getVal(col.remark));
 
-        // ตัดแถวสรุปท้ายตารางออก
-        const roomLower = roomRaw.toLowerCase();
-        if (
-          roomLower === 'รวม' || roomLower === 'รวมทั้งหมด' || roomLower === 'ทั้งหมด' ||
-          roomLower.startsWith('รวม ') || roomLower.startsWith('สรุป') || roomLower === 'total'
-        ) {
-          continue;
+        // ตัดแถวว่างหรือแถวสรุปยอดท้ายตาราง
+        if (!rawRoom && !rawBuilding) continue;
+        if (/^(รวม|ทั้งหมด|total|สรุป)/i.test(rawRoom) || /^(รวม|ทั้งหมด|total|สรุป)/i.test(rawBuilding)) continue;
+
+        const sysText = getVal(col.systemAll).toLowerCase();
+        const remarkLower = rawRemark.toLowerCase();
+
+        // เครื่องปรับอากาศ
+        const hasAC = (col.ac >= 0 && parsePresence(getVal(col.ac))) ||
+          (/(เครื่องปรับอากาศ|แอร์|air\s*con)/i.test(sysText) && !/ไม่มี(เครื่องปรับอากาศ|แอร์)/i.test(sysText));
+
+        // เครื่องฟอกอากาศเดิม
+        const purifierCount = col.purifier >= 0
+          ? parseCountSafe(getVal(col.purifier))
+          : (/(เครื่องฟอก|ฟอกอากาศ)/i.test(sysText) && !/ไม่มีเครื่องฟอก/i.test(sysText) ? 1 : 0);
+
+        // ค่า CADR เดิมจากคอลัมน์ G
+        const explicitCadr = col.cadr >= 0 ? parseCadrSafe(getVal(col.cadr)) : null;
+
+        // DIY Positive Pressure
+        let diyPositiveCount = col.diyPos >= 0 ? parseCountSafe(getVal(col.diyPos)) : 0;
+        if (diyPositiveCount === 0 && /diy\s*positive/i.test(sysText) && !/ไม่มี\s*diy/i.test(sysText)) {
+          diyPositiveCount = 1;
         }
 
-        const room = roomRaw || '(ไม่ระบุชื่อห้อง)';
-        const building = buildingRaw || 'ไม่ระบุอาคาร';
-        const sysRaw = normalizeText(getCell(row, map.system));
-        const sysLower = sysRaw.toLowerCase();
-        const remark = normalizeText(getCell(row, map.remark));
-        const remarkLower = remark.toLowerCase();
-        const groupText = normalizeText(getCell(row, map.group));
+        // Positive Pressure ของอาคาร
+        const hasPositive = (col.positive >= 0 && parsePresence(getVal(col.positive))) ||
+          (/(?<!diy\s)positive/i.test(sysText) && !/ไม่มี\s*positive/i.test(sysText) && !/diy\s*positive/i.test(sysText));
 
-        // ตรวจระบบจากคอลัมน์รวม + คอลัมน์แยก
-        const sysHasAC = (sysLower.includes('ปรับอากาศ') || sysLower.includes('แอร์')) && !sysLower.includes('ไม่มีแอร์') && !sysLower.includes('ไม่มีเครื่องปรับอากาศ');
-        const sysHasDiyPos = sysLower.includes('diy') && (sysLower.includes('positive') || sysLower.includes('ความดันบวก'));
-        const sysHasPos = !sysHasDiyPos && (sysLower.includes('positive') || sysLower.includes('ความดันบวก')) && !sysLower.includes('ไม่มี');
-        const sysHasNeg = (sysLower.includes('negative') || sysLower.includes('ความดันลบ')) && !sysLower.includes('ไม่มี');
-        const remarkHasNeg = (remarkLower.includes('negative') || remarkLower.includes('ความดันลบ')) && !remarkLower.includes('ไม่มี');
+        // Negative Pressure (รวมตรวจจับจากหมายเหตุ เช่น ห้องแยกผู้ป่วย TB)
+        const hasNegative = (col.negative >= 0 && parsePresence(getVal(col.negative))) ||
+          (/negative/i.test(sysText) && !/ไม่มี\s*negative/i.test(sysText)) ||
+          (/negative\s*pressure/i.test(remarkLower) && !/ไม่มี\s*negative/i.test(remarkLower));
 
-        const hasAC = map.hasAC >= 0 ? (parseBooleanThai(getCell(row, map.hasAC)) || sysHasAC) : sysHasAC;
-        const purifierCount = parseIntSafe(getCell(row, map.purifierCount));
-        const existingCadr = parseCadrSafe(getCell(row, map.existingCadr));
-
-        const diyPosRaw = getCell(row, map.diyPos);
-        const hasDiyPositive = parseBooleanThai(diyPosRaw) || sysHasDiyPos;
-        let diyPositiveCount = parseIntSafe(diyPosRaw);
-        if (diyPositiveCount === 0 && hasDiyPositive) diyPositiveCount = 1;
-
-        const hasPositive = parseBooleanThai(getCell(row, map.positive)) || sysHasPos;
-        const hasNegative = parseBooleanThai(getCell(row, map.negative)) || sysHasNeg || remarkHasNeg;
-
-        // ปริมาตรห้อง (ต่อห้อง)
-        let volume = parseFloatSafe(getCell(row, map.volume));
-        const area = parseFloatSafe(getCell(row, map.area));
+        // ปริมาตรห้อง (ลบ.ม.)
+        let volume = col.volume >= 0 ? parseFloatSafe(getVal(col.volume)) : null;
         if (volume === null) {
-          const w = parseFloatSafe(getCell(row, map.width));
-          const l = parseFloatSafe(getCell(row, map.length));
-          const h = parseFloatSafe(getCell(row, map.height));
-          if (w && l && h) volume = Number((w * l * h).toFixed(2));
-          else if (area && h) volume = Number((area * h).toFixed(2));
+          const w = col.width >= 0 ? parseFloatSafe(getVal(col.width)) : null;
+          const l = col.length >= 0 ? parseFloatSafe(getVal(col.length)) : null;
+          const h = col.height >= 0 ? parseFloatSafe(getVal(col.height)) : null;
+          const area = col.area >= 0 ? parseFloatSafe(getVal(col.area)) : null;
+          if (w && l && h) volume = Number((w * l * h).toFixed(1));
+          else if (area && h) volume = Number((area * h).toFixed(1));
+          else if (w && l) volume = Number((w * l * 3).toFixed(1));
+          else if (area) volume = Number((area * 3).toFixed(1));
         }
 
-        // จำนวนห้องย่อยจริงจากคอลัมน์ K (หมายเหตุ) และชื่อห้อง
-        const subRoomCount = detectSubRoomCount(room, remark);
+        // สถานะขึ้นทะเบียนปี 68 และ 69
+        const reg68 = col.reg68 >= 0 ? parseRegistrationFlag(getVal(col.reg68), 68) : false;
+        const reg69 = col.reg69 >= 0 ? parseRegistrationFlag(getVal(col.reg69), 69) : false;
+        const regStatus = reg68 && reg69 ? 'CONT'
+          : (!reg68 && reg69 ? 'NEW69'
+          : (reg68 && !reg69 ? 'DROPPED69' : 'NONE'));
 
-        // สถานะลงทะเบียน 68 / 69
-        const reg68 = parseRegFlag(getCell(row, map.reg68));
-        const reg69 = parseRegFlag(getCell(row, map.reg69));
-        let regStatus = 'NONE';
-        if (reg68 && reg69) regStatus = 'CONT';
-        else if (!reg68 && reg69) regStatus = 'NEW69';
-        else if (reg68 && !reg69) regStatus = 'DROPPED69';
-
-        const vulnLevel = classifyVulnerability(room, building, groupText);
+        const subRoomCount = detectSubRoomCount(rawRoom, rawRemark);
+        const vulnLevel = classifyVulnerability(rawRoom, rawBuilding, rawRemark);
 
         const rec = {
-          id: `row_${i}`,
+          id: `room_${i}`,
           rowIndex: i + 1,
-          building,
-          room,
+          building: rawBuilding || 'ไม่ระบุอาคาร',
+          room: rawRoom || `ห้องที่ ${i}`,
+          remark: rawRemark,
           subRoomCount,
-          vulnLevel,
           hasAC,
           purifierCount,
-          existingCadr,
-          hasDiyPositive,
-          diyPositiveCount,
+          existingCadr: explicitCadr,
+          hasExplicitCadr: explicitCadr !== null,
           hasPositive,
           hasNegative,
-          sysRaw,
+          diyPositiveCount,
           volume,
-          area,
-          remark,
           reg68,
           reg69,
-          regStatus
+          regStatus,
+          vulnLevel
         };
 
-        evaluateRoomRecommendation(rec);
+        recomputeRecordMetrics(rec);
         records.push(rec);
       }
 
       return records;
     }
 
-    function evaluateRoomRecommendation(rec) {
-      const ach = state.cadr.ach;
-      const unitCadr = state.cadr.unitCadr;
-      const u = rec.subRoomCount || 1;
-
-      // เงื่อนไขสำคัญ: ห้องที่มี Positive Pressure แล้ว (ทั้งระบบอาคารและ DIY Positive Pressure)
-      // ถือว่าผ่านเกณฑ์พร้อมใช้งานทันที ไม่ต้องขึ้นกับค่า CADR
-      const hasAnyPositive = !rec.hasNegative && (rec.hasPositive || rec.hasDiyPositive || rec.diyPositiveCount > 0);
-      rec.hasAnyPositive = hasAnyPositive;
-      rec.notNeedCadr = hasAnyPositive;
-
-      // ค่า CADR ที่มีอยู่แล้วต่อห้อง (เฉพาะห้องที่ต้องคำนวณ CADR)
-      rec.hasExplicitCadr = rec.existingCadr !== null && rec.existingCadr > 0;
-      const purifierCadrPerRoom = rec.hasExplicitCadr
-        ? Math.round(rec.existingCadr)
-        : (rec.purifierCount > 0 ? Math.round(rec.purifierCount * unitCadr) : 0);
-      rec.diyExistingCadr = rec.diyPositiveCount > 0 ? Math.round(rec.diyPositiveCount * DIY_POS_CADR) : 0;
-      rec.currentCadr = purifierCadrPerRoom + rec.diyExistingCadr;
-
-      // คำนวณ CADR ที่ต้องการและส่วนต่างที่ขาด
-      if (rec.notNeedCadr) {
-        rec.requiredCadr = null;
-        rec.requiredPurifiersPerRoom = 0;
-        rec.requiredPurifiers = 0;
-        rec.shortfallCadr = 0;
-        rec.shortfallPurifiersPerRoom = 0;
-        rec.shortfallPurifiers = 0;
-        rec.requiredDiySetsPerRoom = 0;
-        rec.requiredDiySets = 0;
-        rec.shortfallDiySetsPerRoom = 0;
-        rec.shortfallDiySets = 0;
-      } else if (rec.volume !== null) {
-        rec.requiredCadr = Math.round(rec.volume * ach);
-        rec.requiredPurifiersPerRoom = Math.max(1, Math.ceil(rec.requiredCadr / unitCadr));
-        rec.requiredPurifiers = rec.requiredPurifiersPerRoom * u;
-
-        // ผ่อนปรน 2% เพื่อให้ห้อง 52.5 ลบ.ม. × 5 ACH (263) ตรงกับ 260 CADR ตามสเปค NARIT
-        const rawGap = rec.requiredCadr - rec.currentCadr;
-        rec.shortfallCadr = rawGap <= Math.round(rec.requiredCadr * 0.02) ? 0 : rawGap;
-        rec.shortfallPurifiersPerRoom = rec.shortfallCadr > 0 ? Math.ceil(rec.shortfallCadr / unitCadr) : 0;
-        rec.shortfallPurifiers = rec.shortfallPurifiersPerRoom * u;
-
-        rec.requiredDiySetsPerRoom = calcDiySetsNeeded(rec.requiredCadr);
-        rec.requiredDiySets = rec.requiredDiySetsPerRoom * u;
-        rec.shortfallDiySetsPerRoom = calcDiySetsNeeded(rec.shortfallCadr);
-        rec.shortfallDiySets = rec.shortfallDiySetsPerRoom * u;
-      } else {
-        rec.requiredCadr = null;
-        rec.requiredPurifiersPerRoom = null;
-        rec.requiredPurifiers = null;
-        rec.shortfallCadr = null;
-        rec.shortfallPurifiersPerRoom = null;
-        rec.shortfallPurifiers = null;
-        rec.requiredDiySetsPerRoom = null;
-        rec.requiredDiySets = null;
-        rec.shortfallDiySetsPerRoom = null;
-        rec.shortfallDiySets = null;
-      }
-
-      const hasExistingPurification = rec.purifierCount > 0 || rec.hasExplicitCadr;
-      const roomScopeSuffix = u > 1 ? ` (รวม ${u} ห้อง)` : '';
-
-      // 1) ห้อง Negative Pressure -> ห้ามเปิดหน้าฝุ่น
-      if (rec.hasNegative) {
-        rec.actionCode = 'NEG_WARNING';
-        rec.actionLabel = 'ห้ามเปิด Negative หน้าฝุ่น';
-        rec.actionBadgeCls = 'bg-purple-50 text-purple-800 border-purple-200';
-        rec.needsUpgrade = true;
-        if (rec.volume !== null && rec.shortfallCadr === 0 && hasExistingPurification) {
-          rec.recommendationDetail = `แรงดันลบจะดูดฝุ่นภายนอกเข้าห้องเต็มที่ ช่วงค่าฝุ่นสูงให้ปิดระบบ Negative Pressure แล้วเปิดเครื่องฟอกที่มีอยู่ (${formatNumber(rec.currentCadr)} CADR เพียงพอต่อเกณฑ์แล้ว)`;
-        } else if (rec.volume !== null && rec.shortfallCadr > 0) {
-          rec.recommendationDetail = `แรงดันลบจะดูดฝุ่นภายนอกเข้าห้องเต็มที่ ช่วงค่าฝุ่นสูงให้ปิดระบบ Negative Pressure แล้วใช้แผ่น HEPA แอร์หรือเพิ่มเครื่องฟอกอีก ${rec.shortfallPurifiers} เครื่อง${roomScopeSuffix} (ขาด ${formatNumber(rec.shortfallCadr)} CADR)`;
-        } else {
-          rec.recommendationDetail = 'แรงดันลบจะดูดฝุ่นภายนอกเข้าห้องเต็มที่ ช่วงค่าฝุ่นสูงให้ปิดระบบ Negative Pressure แล้วใช้แผ่น HEPA แอร์หรือเครื่องฟอกอากาศแทน';
-        }
-      }
-      // 2) ห้องที่มี Positive Pressure แล้ว (ระบบอาคาร หรือ DIY Positive) -> ผ่านแล้วทันที ไม่ขึ้นกับ CADR
-      else if (hasAnyPositive) {
-        rec.actionCode = 'READY';
-        rec.actionLabel = rec.hasDiyPositive && !rec.hasPositive ? 'ผ่านแล้ว (DIY Positive)' : 'ผ่านแล้ว (Positive)';
-        rec.actionBadgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-        rec.needsUpgrade = false;
-        rec.recommendationDetail = 'มีระบบ Positive Pressure แล้ว ถือว่าผ่านเกณฑ์ห้องปลอดฝุ่นทันที ไม่ต้องขึ้นกับค่า CADR และไม่ต้องปรับปรุงเพิ่มเติม';
-      }
-      // 3) ห้องที่ไม่มีแอร์ -> แนะนำ DIY Positive Pressure (NARIT 260 ลบ.ม./ชม./ชุด)
-      else if (!rec.hasAC) {
-        rec.actionCode = 'NEED_DIY_POS';
-        rec.actionLabel = rec.shortfallDiySets !== null
-          ? `ไม่มีแอร์: DIY Pos ${rec.shortfallDiySets} ชุด`
-          : 'ไม่มีแอร์: ทำ DIY Positive';
-        rec.actionBadgeCls = 'bg-orange-50 text-orange-800 border-orange-200';
-        rec.needsUpgrade = true;
-        rec.recommendationDetail = rec.shortfallDiySets !== null
-          ? `ห้องไม่มีเครื่องปรับอากาศ (ขนาด ${formatNumber(rec.volume, 1)} ลบ.ม. ต้องการ ${formatNumber(rec.requiredCadr)} CADR) แนะนำติดตั้ง DIY Positive Pressure ${rec.shortfallDiySets} ชุด${roomScopeSuffix} (อ้างอิง NARIT 260 ลบ.ม./ชม./ชุด)`
-          : 'ห้องไม่มีเครื่องปรับอากาศ เมื่อปิดห้องหนีฝุ่นจำเป็นต้องมีระบบเติมอากาศสะอาด แนะนำติดตั้ง DIY Positive Pressure (อ้างอิง NARIT 260 ลบ.ม./ชม./ชุด)';
-      }
-      // 4) ห้องที่มีแอร์
-      else {
-        if (hasExistingPurification) {
-          if (rec.volume === null) {
-            rec.actionCode = 'CHECK_VOL';
-            rec.actionLabel = 'รอวัดขนาดยืนยัน CADR';
-            rec.actionBadgeCls = 'bg-amber-50 text-amber-800 border-amber-200';
-            rec.needsUpgrade = true;
-            rec.recommendationDetail = `มีแอร์และเครื่องฟอกแล้ว${rec.purifierCount > 0 ? ` ${rec.purifierCount} เครื่อง/ห้อง` : ''}${rec.currentCadr > 0 ? ` (${formatNumber(rec.currentCadr)} CADR)` : ''} แต่ยังไม่มีขนาดห้องในชีต แนะนำวัดขนาดห้องเพิ่มเติมเพื่อยืนยันความเพียงพอ`;
-          } else if (rec.shortfallCadr === 0) {
-            rec.actionCode = 'READY';
-            rec.actionLabel = 'พร้อมรับฝุ่นแล้ว';
-            rec.actionBadgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-            rec.needsUpgrade = false;
-            rec.recommendationDetail = `มีแอร์และเครื่องฟอกรวม ${formatNumber(rec.currentCadr)} CADR/ห้อง เพียงพอตามเกณฑ์ ${formatNumber(rec.requiredCadr)} CADR/ห้อง แล้ว${roomScopeSuffix}`;
-          } else {
-            rec.actionCode = 'ADD_PURIFIER';
-            rec.actionLabel = `เติมฟอก +${rec.shortfallPurifiers} เครื่อง (ขาด ${formatNumber(rec.shortfallCadr)} CADR)`;
-            rec.actionBadgeCls = 'bg-sky-50 text-sky-800 border-sky-200';
-            rec.needsUpgrade = true;
-            rec.recommendationDetail = `มีเครื่องฟอกเดิม ${formatNumber(rec.currentCadr)} CADR/ห้อง แต่ต้องการ ${formatNumber(rec.requiredCadr)} CADR/ห้อง (ขาดอีก ${formatNumber(rec.shortfallCadr)} CADR) แนะนำเพิ่มเครื่องฟอก ${rec.shortfallPurifiers} เครื่อง${roomScopeSuffix} หรือเสริมแผ่น HEPA แอร์`;
-          }
-        } else {
-          rec.actionCode = 'AC_UPGRADE';
-          rec.actionLabel = rec.requiredPurifiers !== null
-            ? `ติด HEPA แอร์ หรือฟอก ${rec.requiredPurifiers} เครื่อง`
-            : 'ติด HEPA แอร์ / เพิ่มเครื่องฟอก';
-          rec.actionBadgeCls = 'bg-sky-50 text-sky-800 border-sky-200';
-          rec.needsUpgrade = true;
-          rec.recommendationDetail = rec.requiredPurifiers !== null
-            ? `ห้องมีแอร์ยังไม่มีเครื่องฟอก (ขนาด ${formatNumber(rec.volume, 1)} ลบ.ม./ห้อง ต้องการ ${formatNumber(rec.requiredCadr)} CADR/ห้อง) เลือกติดแผ่น HEPA ที่ฟิลเตอร์แอร์ หรือจัดหาเครื่องฟอก ${rec.requiredPurifiersPerRoom} เครื่อง/ห้อง${u > 1 ? ` (รวม ${rec.requiredPurifiers} เครื่อง)` : ''}`
-            : `ห้องมีแอร์ยังไม่มีเครื่องฟอกและยังไม่ได้วัดขนาดห้อง${roomScopeSuffix} แนะนำติดแผ่น HEPA ที่ฟิลเตอร์แอร์ หรือวัดขนาดห้องเพื่อจัดหาเครื่องฟอก`;
-        }
-      }
-
-      // น้ำหนักสำหรับเรียงลำดับความเร่งด่วน
-      const actionWeight = {
-        NEG_WARNING: 1,
-        NEED_DIY_POS: 2,
-        ADD_PURIFIER: 3,
-        AC_UPGRADE: 4,
-        CHECK_VOL: 5,
-        READY: 9
-      };
-      rec.sortScore = rec.vulnLevel * 100 + (actionWeight[rec.actionCode] || 50);
-    }
-
     // =========================================================================
-    // 6. BUDGET PLAN LOGIC (PER-ROOM CHECKBOXES & STEPPERS)
+    // 7. BUDGET PLAN LOGIC (DEFAULT, CUSTOM CHECKBOXES, PRESETS)
     // =========================================================================
-    function getDefaultRoomPlan(rec) {
-      const u = rec.subRoomCount || 1;
-      const defaultPurifierQty = rec.shortfallPurifiers !== null && rec.shortfallPurifiers > 0
-        ? rec.shortfallPurifiers
-        : (rec.requiredPurifiers !== null && rec.requiredPurifiers > 0 ? rec.requiredPurifiers : u);
-      const defaultDiyQty = rec.shortfallDiySets !== null && rec.shortfallDiySets > 0
-        ? rec.shortfallDiySets
-        : (rec.requiredDiySets !== null && rec.requiredDiySets > 0 ? rec.requiredDiySets : u);
-
-      const plan = {
-        purifier: false,
-        purifierQty: defaultPurifierQty,
-        hepa_ac: false,
+    function getDefaultRoomPlan(r) {
+      const u = r.subRoomCount || 1;
+      if (r.actionCode === 'NEED_DIY_POS') {
+        return {
+          purifier: false,
+          purifierQty: Math.max(1, r.shortfallPurifiersTotal || u),
+          hepa_ac: false,
+          diy_pos: true,
+          diyPosQty: Math.max(1, r.diySetsNeededTotal || u),
+          vayu_fan: false
+        };
+      }
+      if (r.actionCode === 'NEG_WARNING') {
+        const pQty = Math.max(1, r.shortfallPurifiersTotal || u);
+        return {
+          purifier: r.vulnLevel <= 2,
+          purifierQty: pQty,
+          hepa_ac: r.hasAC,
+          diy_pos: false,
+          diyPosQty: Math.max(1, r.diySetsNeededTotal || u),
+          vayu_fan: false
+        };
+      }
+      if (r.actionCode === 'CHECK_VOL') {
+        return {
+          purifier: false,
+          purifierQty: u,
+          hepa_ac: r.hasAC,
+          diy_pos: false,
+          diyPosQty: u,
+          vayu_fan: !r.hasAC
+        };
+      }
+      // AC_GROUP: ระดับ 1-2 แนะนำเครื่องฟอกตาม CADR ที่ขาด, ระดับ 3-4 เริ่มต้นติดแผ่น HEPA แอร์
+      const needPurifier = r.vulnLevel <= 2;
+      return {
+        purifier: needPurifier,
+        purifierQty: Math.max(1, r.shortfallPurifiersTotal || u),
+        hepa_ac: !needPurifier && r.hasAC,
         diy_pos: false,
-        diyPosQty: defaultDiyQty,
+        diyPosQty: Math.max(1, r.diySetsNeededTotal || u),
         vayu_fan: false
       };
-
-      if (rec.actionCode === 'NEED_DIY_POS') {
-        plan.diy_pos = true;
-      } else if (rec.actionCode === 'NEG_WARNING') {
-        if (rec.shortfallCadr !== null && rec.shortfallCadr > 0) {
-          plan.purifier = true;
-        }
-        if (rec.hasAC) {
-          plan.hepa_ac = true;
-        }
-      } else if (rec.actionCode === 'ADD_PURIFIER') {
-        plan.purifier = true;
-      } else if (rec.actionCode === 'AC_UPGRADE') {
-        // ระดับ 1–2 (กลุ่มวิกฤต/เสี่ยง) ตั้งค่าเริ่มต้นเป็นเครื่องฟอก, ระดับ 3–4 ตั้งค่าเริ่มต้นเป็นแผ่น HEPA แอร์
-        if (rec.vulnLevel <= 2) {
-          plan.purifier = true;
-        } else {
-          plan.hepa_ac = true;
-        }
-      } else if (rec.actionCode === 'CHECK_VOL') {
-        plan.hepa_ac = true;
-      }
-
-      return plan;
     }
 
-    function getRoomPlan(rec) {
-      if (!state.customPlans[rec.id]) {
-        state.customPlans[rec.id] = getDefaultRoomPlan(rec);
+    function getRoomPlan(r) {
+      if (!state.customPlans[r.id]) {
+        state.customPlans[r.id] = getDefaultRoomPlan(r);
       }
-      return state.customPlans[rec.id];
+      return state.customPlans[r.id];
     }
 
-    function calculateRoomCost(rec) {
-      const p = getRoomPlan(rec);
-      const u = rec.subRoomCount || 1;
+    function calculateRoomCost(r, plan) {
+      const u = r.subRoomCount || 1;
       let cost = 0;
-      if (p.purifier) cost += (p.purifierQty || 0) * state.unitPrices.purifier;
-      if (p.hepa_ac) cost += u * state.unitPrices.hepa_ac;
-      if (p.diy_pos) cost += (p.diyPosQty || 0) * state.unitPrices.diy_pos;
-      if (p.vayu_fan) cost += u * state.unitPrices.vayu_fan;
+      if (plan.purifier) cost += (plan.purifierQty || 0) * state.unitPrices.purifier;
+      if (plan.hepa_ac) cost += u * state.unitPrices.hepa_ac;
+      if (plan.diy_pos) cost += (plan.diyPosQty || 0) * state.unitPrices.diy_pos;
+      if (plan.vayu_fan) cost += u * state.unitPrices.vayu_fan;
       return cost;
     }
 
-    function togglePlanOption(recId, optionKey, checked) {
-      const rec = state.records.find(r => r.id === recId);
-      if (!rec) return;
-      const plan = getRoomPlan(rec);
-      plan[optionKey] = checked;
+    function togglePlanOption(recId, field, checked) {
+      const r = state.records.find(item => item.id === recId);
+      if (!r) return;
+      const plan = getRoomPlan(r);
+      plan[field] = Boolean(checked);
+      if (field === 'purifier' && checked && (!plan.purifierQty || plan.purifierQty < 1)) {
+        plan.purifierQty = Math.max(1, r.shortfallPurifiersTotal || r.subRoomCount || 1);
+      }
+      if (field === 'diy_pos' && checked && (!plan.diyPosQty || plan.diyPosQty < 1)) {
+        plan.diyPosQty = Math.max(1, r.diySetsNeededTotal || r.subRoomCount || 1);
+      }
       renderPriorityView();
     }
 
-    function adjustPlanQty(recId, qtyKey, delta) {
-      const rec = state.records.find(r => r.id === recId);
-      if (!rec) return;
-      const plan = getRoomPlan(rec);
-      const next = Math.max(1, (plan[qtyKey] || 1) + delta);
-      plan[qtyKey] = next;
-      if (qtyKey === 'purifierQty') plan.purifier = true;
-      if (qtyKey === 'diyPosQty') plan.diy_pos = true;
+    function adjustPlanQty(recId, qtyField, delta) {
+      const r = state.records.find(item => item.id === recId);
+      if (!r) return;
+      const plan = getRoomPlan(r);
+      const next = Math.max(1, (plan[qtyField] || 1) + delta);
+      plan[qtyField] = next;
+      if (qtyField === 'purifierQty') plan.purifier = true;
+      if (qtyField === 'diyPosQty') plan.diy_pos = true;
       renderPriorityView();
     }
 
     function applyBudgetPreset(mode) {
-      const upgradeList = state.filtered.filter(r => r.needsUpgrade);
-      for (const r of upgradeList) {
+      const upgradeList = getTabFilteredRecords('priority').filter(r => r.needsUpgrade);
+      upgradeList.forEach(r => {
         const u = r.subRoomCount || 1;
         if (mode === 'default') {
           state.customPlans[r.id] = getDefaultRoomPlan(r);
         } else if (mode === 'economy') {
-          const base = getDefaultRoomPlan(r);
-          base.purifier = false;
-          base.hepa_ac = r.hasAC;
-          base.diy_pos = !r.hasAC;
-          base.vayu_fan = !r.hasAC ? false : (r.vulnLevel >= 3);
-          state.customPlans[r.id] = base;
+          state.customPlans[r.id] = {
+            purifier: false,
+            purifierQty: Math.max(1, r.shortfallPurifiersTotal || u),
+            hepa_ac: r.hasAC,
+            diy_pos: false,
+            diyPosQty: Math.max(1, r.diySetsNeededTotal || u),
+            vayu_fan: !r.hasAC
+          };
         } else if (mode === 'clear') {
-          const base = getDefaultRoomPlan(r);
-          base.purifier = false;
-          base.hepa_ac = false;
-          base.diy_pos = false;
-          base.vayu_fan = false;
-          state.customPlans[r.id] = base;
+          state.customPlans[r.id] = {
+            purifier: false,
+            purifierQty: Math.max(1, r.shortfallPurifiersTotal || u),
+            hepa_ac: false,
+            diy_pos: false,
+            diyPosQty: Math.max(1, r.diySetsNeededTotal || u),
+            vayu_fan: false
+          };
         }
-      }
+      });
       renderPriorityView();
-      const labels = {
-        default: 'คืนค่าแผนการปรับปรุงตามเกณฑ์มาตรฐานแล้ว',
-        economy: 'สลับเป็นโหมดงบประหยัด (HEPA แอร์ / DIY Positive) แล้ว',
-        clear: 'ล้างรายการที่ติ๊กเลือกทั้งหมดแล้ว'
-      };
-      showToast(labels[mode] || 'อัปเดตแผนแล้ว');
+      const label = mode === 'default' ? 'คืนค่าวิธีปรับปรุงตามเกณฑ์มาตรฐานแล้ว'
+        : mode === 'economy' ? 'ปรับเป็นโหมดงบประหยัด (HEPA แอร์ / ถุงกรอง Vayu) แล้ว'
+        : 'ล้างรายการที่ติ๊กเลือกทั้งหมดแล้ว';
+      showToast(label);
     }
 
     function onUnitPriceChange(key, value) {
@@ -1652,94 +1641,153 @@
     }
 
     function onCadrSettingChange(key, value) {
-      const num = Number(value);
-      if (isNaN(num) || num <= 0) return;
-      state.cadr[key] = num;
-
-      // ซิงก์ dropdown
-      const achEl = document.getElementById('execAchSelect');
-      const cadrEl = document.getElementById('execUnitCadrSelect');
-      if (achEl && key === 'ach') achEl.value = String(num);
-      if (cadrEl && key === 'unitCadr') cadrEl.value = String(num);
-
-      // คำนวณใหม่ทุกห้องและรีเซ็ตค่าเริ่มต้นแผนเฉพาะห้องที่เปลี่ยนตาม CADR
+      const n = Number(value);
+      if (!Number.isFinite(n) || n <= 0) return;
+      state.cadr[key] = n;
+      state.records.forEach(recomputeRecordMetrics);
       state.customPlans = {};
-      state.records.forEach(evaluateRoomRecommendation);
-      applyFilters();
-      showToast(`อัปเดตเกณฑ์เป็น ${state.cadr.ach} ACH / เครื่องฟอก ${state.cadr.unitCadr} CADR แล้ว`);
+      renderAllViews();
+      showToast(`อัปเดตเกณฑ์คำนวณเป็น ${state.cadr.ach} ACH / เครื่องฟอก ${state.cadr.unitCadr} CADR แล้ว`);
     }
 
     // =========================================================================
-    // 7. FILTERING & TAB NAVIGATION
+    // 8. TAB NAVIGATION & PER-TAB FILTERING
     // =========================================================================
-    function sumRooms(list) {
-      return list.reduce((acc, r) => acc + (r.subRoomCount || 1), 0);
+    function getCurrentTabFilter() {
+      if (state.activeTab === 'priority' || state.activeTab === 'audit') {
+        return state.tabFilters[state.activeTab];
+      }
+      return createDefaultFilter();
     }
 
-    function populateBuildingFilter() {
-      const sel = document.getElementById('filterBuilding');
-      if (!sel) return;
-      const current = sel.value || 'ALL';
-      const buildings = Array.from(new Set(state.records.map(r => r.building))).sort((a, b) => a.localeCompare(b, 'th'));
-      sel.innerHTML = `<option value="ALL">ทุกอาคาร (${buildings.length})</option>` +
-        buildings.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
-      if (buildings.includes(current)) sel.value = current;
+    function syncFilterInputsFromState() {
+      const f = getCurrentTabFilter();
+      const elSearch = document.getElementById('filterSearch');
+      const elBuilding = document.getElementById('filterBuilding');
+      const elAction = document.getElementById('filterAction');
+      const elVuln = document.getElementById('filterVuln');
+      const elReg = document.getElementById('filterReg');
+
+      if (elSearch) elSearch.value = f.search || '';
+      if (elBuilding) elBuilding.value = f.building || 'ALL';
+      if (elAction) elAction.value = f.action || 'ALL';
+      if (elVuln) elVuln.value = f.vuln || 'ALL';
+      if (elReg) elReg.value = f.reg || 'ALL';
+
+      renderActiveFilterBanner(f);
     }
 
-    function applyFilters() {
-      const q = normalizeText(document.getElementById('filterSearch')?.value || '').toLowerCase();
-      const bld = document.getElementById('filterBuilding')?.value || 'ALL';
-      const act = document.getElementById('filterAction')?.value || 'ALL';
-      const vuln = document.getElementById('filterVuln')?.value || 'ALL';
-      const reg = document.getElementById('filterReg')?.value || 'ALL';
+    function renderActiveFilterBanner(f) {
+      const banner = document.getElementById('activeFilterBanner');
+      const tagsEl = document.getElementById('activeFilterTags');
+      if (!banner || !tagsEl) return;
 
-      state.filtered = state.records.filter(r => {
+      const tags = [];
+      if (f.search) tags.push(`คำค้น: "${f.search}"`);
+      if (f.building && f.building !== 'ALL') tags.push(`อาคาร: ${f.building}`);
+      if (f.action && f.action !== 'ALL') {
+        const actionLabels = {
+          NEED_UPGRADE: 'ต้องปรับปรุงทั้งหมด',
+          READY: 'พร้อมรับฝุ่นแล้ว',
+          AC_GROUP: 'กลุ่มห้องมีแอร์',
+          NEED_DIY_POS: 'ห้องไม่มีแอร์ (DIY Positive)',
+          NEG_WARNING: 'เฝ้าระวัง Negative Pressure',
+          CHECK_VOL: 'รอวัดขนาดห้อง'
+        };
+        tags.push(`สถานะ: ${actionLabels[f.action] || f.action}`);
+      }
+      if (f.vuln && f.vuln !== 'ALL') tags.push(`ความเร่งด่วน: ระดับ ${f.vuln}`);
+      if (f.reg && f.reg !== 'ALL') {
+        const regLabels = {
+          REG69: 'ขึ้นทะเบียนปี 69 ทั้งหมด',
+          CONT: 'ต่อเนื่อง 68 → 69',
+          NEW69: 'เพิ่มใหม่ปี 69',
+          DROPPED69: 'เคยลงปี 68 ยังไม่ต่อปี 69',
+          NONE: 'ยังไม่ขึ้นทะเบียน'
+        };
+        tags.push(`ทะเบียน: ${regLabels[f.reg] || f.reg}`);
+      }
+
+      if (tags.length === 0) {
+        banner.classList.add('hidden');
+        tagsEl.innerHTML = '';
+      } else {
+        banner.classList.remove('hidden');
+        tagsEl.innerHTML = `<span class="text-slate-500 font-semibold">กำลังกรองหน้านี้:</span>` +
+          tags.map(t => `<span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-800 border border-brand-200 font-semibold">${escapeHtml(t)}</span>`).join('');
+      }
+    }
+
+    function getTabFilteredRecords(tabName) {
+      const f = state.tabFilters[tabName] || createDefaultFilter();
+      const q = (f.search || '').trim().toLowerCase();
+
+      return state.records.filter(r => {
         if (q) {
-          const hay = `${r.room} ${r.building} ${r.remark} ${r.actionLabel} ${r.sysRaw}`.toLowerCase();
+          const hay = `${r.room} ${r.building} ${r.remark} ${r.actionLabel}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
-        if (bld !== 'ALL' && r.building !== bld) return false;
-        if (vuln !== 'ALL' && String(r.vulnLevel) !== vuln) return false;
+        if (f.building && f.building !== 'ALL' && r.building !== f.building) return false;
+        if (f.vuln && f.vuln !== 'ALL' && String(r.vulnLevel) !== String(f.vuln)) return false;
 
-        if (act === 'NEED_UPGRADE' && !r.needsUpgrade) return false;
-        else if (act === 'READY' && r.actionCode !== 'READY') return false;
-        else if (act === 'AC_GROUP' && !(r.actionCode === 'AC_UPGRADE' || r.actionCode === 'ADD_PURIFIER')) return false;
-        else if (act === 'NEED_DIY_POS' && r.actionCode !== 'NEED_DIY_POS') return false;
-        else if (act === 'NEG_WARNING' && r.actionCode !== 'NEG_WARNING') return false;
-        else if (act === 'CHECK_VOL' && r.actionCode !== 'CHECK_VOL') return false;
+        if (f.action && f.action !== 'ALL') {
+          if (f.action === 'NEED_UPGRADE' && !r.needsUpgrade) return false;
+          else if (f.action === 'READY' && !r.isReady) return false;
+          else if (f.action !== 'NEED_UPGRADE' && f.action !== 'READY' && r.actionCode !== f.action) return false;
+        }
 
-        if (reg === 'REG69' && !r.reg69) return false;
-        else if (reg !== 'ALL' && reg !== 'REG69' && r.regStatus !== reg) return false;
+        if (f.reg && f.reg !== 'ALL') {
+          if (f.reg === 'REG69' && !r.reg69) return false;
+          else if (f.reg !== 'REG69' && r.regStatus !== f.reg) return false;
+        }
 
         return true;
       });
+    }
 
-      renderAllViews();
+    function populateBuildingFilter() {
+      const select = document.getElementById('filterBuilding');
+      if (!select) return;
+      const buildings = [...new Set(state.records.map(r => r.building).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+      select.innerHTML = `<option value="ALL">ทุกอาคาร (${buildings.length})</option>` +
+        buildings.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+    }
+
+    function applyFilters() {
+      if (state.activeTab !== 'priority' && state.activeTab !== 'audit') return;
+      const f = state.tabFilters[state.activeTab];
+      f.search = document.getElementById('filterSearch')?.value || '';
+      f.building = document.getElementById('filterBuilding')?.value || 'ALL';
+      f.action = document.getElementById('filterAction')?.value || 'ALL';
+      f.vuln = document.getElementById('filterVuln')?.value || 'ALL';
+      f.reg = document.getElementById('filterReg')?.value || 'ALL';
+
+      renderActiveFilterBanner(f);
+      if (state.activeTab === 'priority') renderPriorityView();
+      if (state.activeTab === 'audit') renderAuditView();
     }
 
     function resetFilters() {
-      const ids = ['filterSearch', 'filterBuilding', 'filterAction', 'filterVuln', 'filterReg'];
-      ids.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.value = id === 'filterSearch' ? '' : 'ALL';
-      });
-      applyFilters();
+      if (state.activeTab === 'priority' || state.activeTab === 'audit') {
+        state.tabFilters[state.activeTab] = createDefaultFilter();
+        syncFilterInputsFromState();
+        if (state.activeTab === 'priority') renderPriorityView();
+        if (state.activeTab === 'audit') renderAuditView();
+      }
     }
 
-    function jumpWithFilter(tabName, opts = {}) {
-      if (opts.action !== undefined) document.getElementById('filterAction').value = opts.action;
-      if (opts.vuln !== undefined) document.getElementById('filterVuln').value = opts.vuln;
-      if (opts.reg !== undefined) document.getElementById('filterReg').value = opts.reg;
-      if (opts.building !== undefined) document.getElementById('filterBuilding').value = opts.building;
-      applyFilters();
-      switchTab(tabName);
+    function jumpWithFilter(targetTab, filterPatch) {
+      if (targetTab === 'priority' || targetTab === 'audit') {
+        state.tabFilters[targetTab] = { ...createDefaultFilter(), ...filterPatch };
+      }
+      switchTab(targetTab);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function switchTab(tabName) {
       state.activeTab = tabName;
       const tabs = ['executive', 'priority', 'audit', 'criteria'];
+
       tabs.forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         const view = document.getElementById(`view-${t}`);
@@ -1748,18 +1796,40 @@
       });
 
       const filterBar = document.getElementById('globalFilterBar');
-      if (filterBar) {
-        filterBar.classList.toggle('hidden', tabName === 'criteria' || state.records.length === 0);
+      const mobileBar = document.getElementById('mobileBudgetBar');
+      const mainEl = document.getElementById('mainContainer');
+
+      const showFilter = state.records.length > 0 && (tabName === 'priority' || tabName === 'audit');
+      if (filterBar) filterBar.classList.toggle('hidden', !showFilter);
+
+      if (showFilter) {
+        syncFilterInputsFromState();
       }
+
+      if (mobileBar) {
+        mobileBar.classList.toggle('hidden', !(state.records.length > 0 && tabName === 'priority'));
+      }
+      if (mainEl) {
+        mainEl.classList.toggle('pb-24', tabName === 'priority');
+      }
+
+      if (state.records.length > 0) {
+        if (tabName === 'executive') renderExecutiveView();
+        else if (tabName === 'priority') renderPriorityView();
+        else if (tabName === 'audit') renderAuditView();
+      }
+
+      updateStickyOffsets();
     }
 
     // =========================================================================
-    // 8. RENDERING VIEWS
+    // 9. VIEW RENDERERS (EXECUTIVE, PRIORITY+BUDGET, AUDIT, CRITERIA)
     // =========================================================================
     function renderAllViews() {
-      const upgradeTotalRooms = sumRooms(state.filtered.filter(r => r.needsUpgrade));
+      // ป้ายจำนวนห้องที่ต้องปรับปรุงทั้งหมดบนแท็บ (อ้างอิงข้อมูลทั้งโรงพยาบาลเสมอ)
+      const allUpgradeRooms = sumRooms(state.records.filter(r => r.needsUpgrade));
       const tabBadge = document.getElementById('tabPriorityCount');
-      if (tabBadge) tabBadge.textContent = `${formatNumber(upgradeTotalRooms)} ห้อง`;
+      if (tabBadge) tabBadge.textContent = formatNumber(allUpgradeRooms);
 
       renderExecutiveView();
       renderPriorityView();
@@ -1767,90 +1837,84 @@
     }
 
     function renderExecutiveView() {
-      const list = state.filtered;
-      const totalRooms = sumRooms(list);
-      const upgradeList = list.filter(r => r.needsUpgrade);
-
-      const upAcRooms = sumRooms(upgradeList.filter(r => r.actionCode === 'AC_UPGRADE' || r.actionCode === 'ADD_PURIFIER'));
-      const upNoAcRooms = sumRooms(upgradeList.filter(r => r.actionCode === 'NEED_DIY_POS'));
-      const upNegRooms = sumRooms(upgradeList.filter(r => r.actionCode === 'NEG_WARNING'));
-
-      const reg68List = list.filter(r => r.reg68);
-      const reg69List = list.filter(r => r.reg69);
-      const droppedList = list.filter(r => r.regStatus === 'DROPPED69');
-
-      const reg68Rooms = sumRooms(reg68List);
-      const reg69Rooms = sumRooms(reg69List);
-      const droppedRooms = sumRooms(droppedList);
-      const buildingCount = new Set(list.map(r => r.building)).size;
+      const all = state.records;
+      const totalRooms = sumRooms(all);
+      const buildingsCount = new Set(all.map(r => r.building).filter(Boolean)).size;
 
       // KPI 1: ห้องที่สำรวจทั้งหมด
       document.getElementById('kpiTotalRooms').textContent = formatNumber(totalRooms);
-      document.getElementById('kpiTotalSub').textContent = `ครอบคลุม ${formatNumber(buildingCount)} อาคาร`;
+      document.getElementById('kpiTotalSub').textContent = `ครอบคลุม ${formatNumber(buildingsCount)} อาคาร`;
 
-      // KPI 2: ลงทะเบียนปี 69 แล้ว (จากการลงทะเบียน) -> มี Positive กี่ห้อง • มีเครื่องฟอกกี่ห้อง
-      const reg69PosRooms = sumRooms(reg69List.filter(r => r.hasPositive || r.hasDiyPositive || r.diyPositiveCount > 0));
-      const reg69PurifierRooms = sumRooms(reg69List.filter(r =>
-        !(r.hasPositive || r.hasDiyPositive || r.diyPositiveCount > 0) &&
-        (r.purifierCount > 0 || r.hasExplicitCadr)
-      ));
+      // KPI 2: ลงทะเบียนปี 69 แล้ว (มี Positive กี่ห้อง • มีเครื่องฟอกกี่ห้อง)
+      const reg69List = all.filter(r => r.reg69);
+      const reg69Rooms = sumRooms(reg69List);
+      const reg69PosRooms = sumRooms(reg69List.filter(r => r.hasPositive || r.diyPositiveCount > 0));
+      const reg69PurifierOnlyRooms = sumRooms(reg69List.filter(r => !(r.hasPositive || r.diyPositiveCount > 0) && (r.purifierCount > 0 || r.hasExplicitCadr)));
+      const reg69OtherRooms = Math.max(0, reg69Rooms - reg69PosRooms - reg69PurifierOnlyRooms);
+
       document.getElementById('kpiReg69Rooms').textContent = formatNumber(reg69Rooms);
-      document.getElementById('kpiReg69Sub').textContent = `มี Positive ${formatNumber(reg69PosRooms)} ห้อง • มีเครื่องฟอก ${formatNumber(reg69PurifierRooms)} ห้อง`;
+      document.getElementById('kpiReg69Sub').textContent =
+        `มี Positive ${formatNumber(reg69PosRooms)} ห้อง • เครื่องฟอก ${formatNumber(reg69PurifierOnlyRooms)} ห้อง` +
+        (reg69OtherRooms > 0 ? ` • อื่นๆ ${formatNumber(reg69OtherRooms)} ห้อง` : '');
 
-      // KPI 3: ห้องที่ต้องปรับปรุง (ไม่มีเครื่องฟอก ไม่มี Positive Pressure) -> ไม่มีแอร์กี่ห้อง • มีแอร์ไม่มีเครื่องฟอกกี่ห้อง
-      const kpiNeedList = list.filter(r =>
-        !(r.purifierCount > 0 || r.hasExplicitCadr) &&
-        !(r.hasPositive || r.hasDiyPositive || r.diyPositiveCount > 0)
-      );
-      const kpiNeedRooms = sumRooms(kpiNeedList);
-      const kpiNeedNoAcRooms = sumRooms(kpiNeedList.filter(r => !r.hasAC));
-      const kpiNeedAcNoPurifierRooms = sumRooms(kpiNeedList.filter(r => r.hasAC));
-      document.getElementById('kpiUpgradeRooms').textContent = formatNumber(kpiNeedRooms);
-      document.getElementById('kpiUpgradeBreakdown').textContent = `ไม่มีแอร์ ${formatNumber(kpiNeedNoAcRooms)} ห้อง • มีแอร์ไม่มีเครื่องฟอก ${formatNumber(kpiNeedAcNoPurifierRooms)} ห้อง`;
+      // KPI 3: ห้องที่ต้องปรับปรุง (ไม่มีเครื่องฟอกและไม่มี Positive Pressure)
+      const noEquipList = all.filter(r => !r.hasPositive && r.diyPositiveCount === 0 && r.purifierCount === 0 && !r.hasExplicitCadr);
+      const noEquipRooms = sumRooms(noEquipList);
+      const noEquipNoAc = sumRooms(noEquipList.filter(r => !r.hasAC));
+      const noEquipWithAc = sumRooms(noEquipList.filter(r => r.hasAC));
 
-      // 4-Rule Guide Counters
-      document.getElementById('guidePosCount').textContent = `${formatNumber(sumRooms(list.filter(r => r.hasAnyPositive)))} ห้อง`;
-      document.getElementById('guideAcCount').textContent = `${formatNumber(upAcRooms)} ห้อง`;
-      document.getElementById('guideNoAcCount').textContent = `${formatNumber(upNoAcRooms)} ห้อง`;
-      document.getElementById('guideNegCount').textContent = `${formatNumber(upNegRooms)} ห้อง`;
+      document.getElementById('kpiUpgradeRooms').textContent = formatNumber(noEquipRooms);
+      document.getElementById('kpiUpgradeBreakdown').textContent =
+        `ไม่มีแอร์ ${formatNumber(noEquipNoAc)} ห้อง • มีแอร์ไม่มีเครื่องฟอก ${formatNumber(noEquipWithAc)} ห้อง`;
 
-      // Registration Section (เฉพาะปี 68, ปี 69 และรายชื่อห้อง 2 กลุ่ม)
-      document.getElementById('reg68Total').textContent = formatNumber(reg68Rooms);
+      // ความคืบหน้าการขึ้นทะเบียน 68 -> 69
+      const reg68List = all.filter(r => r.reg68);
+      const droppedList = all.filter(r => r.regStatus === 'DROPPED69');
+
+      document.getElementById('reg68Total').textContent = formatNumber(sumRooms(reg68List));
       document.getElementById('reg69AllTotal').textContent = formatNumber(reg69Rooms);
 
+      // รายชื่อห้องที่ขึ้นทะเบียนปี 2569 ทั้งหมด
       const reg69Container = document.getElementById('reg69ListContainer');
       if (reg69List.length > 0) {
         reg69Container.classList.remove('hidden');
         reg69Container.innerHTML = `
-          <div class="text-xs font-bold text-brand-900 mb-2">รายชื่อห้องที่ขึ้นทะเบียนปี 2569 ทั้งหมด (${formatNumber(reg69Rooms)} ห้อง):</div>
+          <div class="text-xs font-bold text-slate-800 mb-2">รายชื่อห้องที่ขึ้นทะเบียนปี 2569 ทั้งหมด (${formatNumber(reg69Rooms)} ห้อง)</div>
           <div class="flex flex-wrap gap-1.5">
-            ${reg69List.map(r => `
-              <button type="button" onclick="openDetailModal('${r.id}')"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-900 text-xs font-medium transition cursor-pointer">
-                <span>${escapeHtml(r.room)}</span>
-                ${r.subRoomCount > 1 ? `<span class="text-[10px] font-bold text-brand-700">(${r.subRoomCount} ห้อง)</span>` : ''}
-              </button>
-            `).join('')}
+            ${reg69List.map(r => {
+              const u = r.subRoomCount || 1;
+              return `
+                <button type="button" onclick="openDetailModal('${r.id}')"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-brand-50 hover:bg-brand-100 text-brand-900 border border-brand-200 transition cursor-pointer">
+                  <span>${escapeHtml(r.room)}</span>
+                  ${u > 1 ? `<span class="px-1.5 py-0.2 rounded bg-brand-200/80 text-[10px] font-bold">${u} ห้อง</span>` : ''}
+                </button>
+              `;
+            }).join('')}
           </div>
         `;
       } else {
         reg69Container.classList.add('hidden');
       }
 
+      // รายชื่อห้องที่เคยขึ้นทะเบียนปี 2568 แต่ยังไม่ต่อปี 2569
       const droppedContainer = document.getElementById('droppedListContainer');
       if (droppedList.length > 0) {
+        const droppedRooms = sumRooms(droppedList);
         droppedContainer.classList.remove('hidden');
         droppedContainer.innerHTML = `
-          <div class="text-xs font-bold text-rose-800 mb-2">รายชื่อห้องที่เคยขึ้นทะเบียนปี 2568 แต่ยังไม่ต่อปี 2569 (${formatNumber(droppedRooms)} ห้อง):</div>
+          <div class="text-xs font-bold text-rose-800 mb-2">รายชื่อห้องที่เคยขึ้นทะเบียนปี 2568 แต่ยังไม่ต่อปี 2569 (${formatNumber(droppedRooms)} ห้อง)</div>
           <div class="flex flex-wrap gap-1.5">
-            ${droppedList.map(r => `
-              <button type="button" onclick="openDetailModal('${r.id}')"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 text-xs font-medium transition cursor-pointer">
-                <span>${escapeHtml(r.room)}</span>
-                ${r.subRoomCount > 1 ? `<span class="text-[10px] font-bold text-rose-700">(${r.subRoomCount} ห้อง)</span>` : ''}
-                <span class="text-[10px] text-rose-600/80">• ${escapeHtml(r.building)}</span>
-              </button>
-            `).join('')}
+            ${droppedList.map(r => {
+              const u = r.subRoomCount || 1;
+              return `
+                <button type="button" onclick="openDetailModal('${r.id}')"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 transition cursor-pointer">
+                  <span>${escapeHtml(r.room)}</span>
+                  ${u > 1 ? `<span class="px-1.5 py-0.2 rounded bg-rose-200/80 text-[10px] font-bold">${u} ห้อง</span>` : ''}
+                </button>
+              `;
+            }).join('')}
           </div>
         `;
       } else {
@@ -1859,203 +1923,190 @@
     }
 
     function renderPriorityView() {
-      const upgradeList = state.filtered
+      const all = state.records;
+
+      // อัปเดตตัวเลขบนการ์ดหลักเกณฑ์ 4 ข้อด้านบน (อ้างอิงข้อมูลทั้งโรงพยาบาล)
+      const posRooms = sumRooms(all.filter(r => r.actionCode === 'READY_POS'));
+      const acUpgradeRooms = sumRooms(all.filter(r => r.actionCode === 'AC_GROUP' || r.actionCode === 'CHECK_VOL'));
+      const noAcRooms = sumRooms(all.filter(r => r.actionCode === 'NEED_DIY_POS'));
+      const negRooms = sumRooms(all.filter(r => r.actionCode === 'NEG_WARNING'));
+
+      const elPos = document.getElementById('guidePosCount');
+      const elAc = document.getElementById('guideAcCount');
+      const elNoAc = document.getElementById('guideNoAcCount');
+      const elNeg = document.getElementById('guideNegCount');
+      if (elPos) elPos.textContent = `${formatNumber(posRooms)} ห้อง`;
+      if (elAc) elAc.textContent = `${formatNumber(acUpgradeRooms)} ห้อง`;
+      if (elNoAc) elNoAc.textContent = `${formatNumber(noAcRooms)} ห้อง`;
+      if (elNeg) elNeg.textContent = `${formatNumber(negRooms)} ห้อง`;
+
+      // รายการห้องที่ต้องปรับปรุงตามตัวกรองของแท็บ priority
+      const filtered = getTabFilteredRecords('priority')
         .filter(r => r.needsUpgrade)
-        .slice()
-        .sort((a, b) => a.sortScore - b.sortScore);
+        .sort((a, b) => a.sortScore - b.sortScore || a.room.localeCompare(b.room, 'th'));
 
-      const totalUpgradeRooms = sumRooms(upgradeList);
-      document.getElementById('priorityCountBadge').textContent = `${formatNumber(totalUpgradeRooms)} ห้อง`;
+      const totalUpgradeRooms = sumRooms(filtered);
+      const countBadge = document.getElementById('priorityCountBadge');
+      if (countBadge) countBadge.textContent = `แสดง ${formatNumber(totalUpgradeRooms)} ห้อง`;
 
-      // 1) Consolidated Warning & Guideline Box (แสดงเฉพาะกลุ่มที่มีอยู่ในรายการปัจจุบัน — ไม่เขียนซ้ำบนการ์ด)
-      const negCount = sumRooms(upgradeList.filter(r => r.actionCode === 'NEG_WARNING'));
-      const noAcCount = sumRooms(upgradeList.filter(r => r.actionCode === 'NEED_DIY_POS'));
-      const acCount = sumRooms(upgradeList.filter(r => r.actionCode === 'AC_UPGRADE' || r.actionCode === 'ADD_PURIFIER'));
-      const checkVolCount = sumRooms(upgradeList.filter(r => r.actionCode === 'CHECK_VOL'));
-
-      const guidelines = [];
-      if (negCount > 0) {
-        guidelines.push(`
-          <div class="rounded-xl bg-purple-50 border border-purple-200 px-3.5 py-2.5 text-xs text-purple-900">
-            <strong>เฝ้าระวังห้อง Negative Pressure (${negCount} ห้อง):</strong> ห้ามเปิดระบบแรงดันลบช่วงค่าฝุ่นสูงเพราะจะดูดฝุ่นภายนอกเข้าห้อง ให้ปิดระบบแล้วใช้แผ่น HEPA แอร์หรือเครื่องฟอกอากาศแทน
-          </div>
-        `);
-      }
-      if (noAcCount > 0) {
-        guidelines.push(`
-          <div class="rounded-xl bg-orange-50 border border-orange-200 px-3.5 py-2.5 text-xs text-orange-900">
-            <strong>ห้องไม่มีเครื่องปรับอากาศ (${noAcCount} ห้อง):</strong> แนะนำติดตั้ง <strong>DIY Positive Pressure</strong> (สเปค NARIT: 260 ลบ.ม./ชม./ชุด • 1 ชุด ≈ 5 ACH ที่ 52.5 ลบ.ม.) เพื่อให้มีอากาศสะอาดหมุนเวียนขณะปิดห้อง
-          </div>
-        `);
-      }
-      if (acCount > 0) {
-        guidelines.push(`
-          <div class="rounded-xl bg-sky-50 border border-sky-200 px-3.5 py-2.5 text-xs text-sky-900">
-            <strong>ห้องที่มีเครื่องปรับอากาศ (${acCount} ห้อง):</strong> สามารถเลือกเติมเครื่องฟอกอากาศให้ถึงเกณฑ์ CADR (${state.cadr.ach} ACH) หรือติดแผ่นกรอง HEPA ที่ฟิลเตอร์แอร์ตามกรอบงบประมาณ
-          </div>
-        `);
-      }
-      if (checkVolCount > 0) {
-        guidelines.push(`
-          <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900">
-            <strong>ห้องรอวัดขนาด (${checkVolCount} ห้อง):</strong> มีเครื่องฟอกอยู่แล้วแต่ยังไม่มีปริมาตรห้องในชีต แนะนำวัดขนาดเพิ่มเติมเพื่อยืนยันค่า CADR
-          </div>
-        `);
-      }
-
-      const guideBox = document.getElementById('priorityGuidelineBox');
-      if (guidelines.length > 0) {
-        guideBox.classList.remove('hidden');
-        guideBox.innerHTML = `
-          <div class="text-xs font-bold text-slate-800">หลักการและคำเตือนสำคัญสำหรับรายการด้านล่าง (สรุปรวมไว้จุดเดียว)</div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${guidelines.join('')}</div>
-        `;
-      } else {
-        guideBox.classList.add('hidden');
-      }
-
-      // 2) Render Left Room Cards
       const listEl = document.getElementById('priorityRoomList');
-      if (upgradeList.length === 0) {
+      if (!listEl) return;
+
+      if (filtered.length === 0) {
         listEl.innerHTML = `
           <div class="rounded-2xl bg-white border border-slate-200 p-8 text-center space-y-2">
-            <div class="text-sm font-bold text-emerald-700">ไม่พบห้องที่ต้องปรับปรุงตามเงื่อนไขที่กรอง</div>
-            <p class="text-xs text-slate-500">ทุกห้องในกลุ่มที่เลือกพร้อมรับฝุ่นแล้ว หรือลองกดปุ่ม "ล้างค่า" ที่ตัวกรองด้านบน</p>
+            <div class="text-sm font-bold text-slate-700">ไม่พบห้องที่ต้องปรับปรุงตามเงื่อนไขตัวกรอง</div>
+            <p class="text-xs text-slate-500">ลองกด "ล้างค่า" เพื่อแสดงรายการห้องที่ต้องปรับปรุงทั้งหมด</p>
           </div>
         `;
       } else {
-        listEl.innerHTML = upgradeList.map(r => {
+        listEl.innerHTML = filtered.map(r => {
           const v = VULN_META[r.vulnLevel];
           const plan = getRoomPlan(r);
-          const roomCost = calculateRoomCost(r);
           const u = r.subRoomCount || 1;
-
-          const equipChips = [
-            r.hasAC
-              ? `<span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-100 text-[11px] font-medium">มีแอร์</span>`
-              : `<span class="px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 border border-orange-100 text-[11px] font-medium">ไม่มีแอร์</span>`,
-            r.purifierCount > 0
-              ? `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100 text-[11px] font-medium">ฟอกเดิม ${r.purifierCount} เครื่อง${u > 1 ? '/ห้อง' : ''}</span>`
-              : `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px]">ยังไม่มีเครื่องฟอก</span>`,
-            r.hasNegative
-              ? `<span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-800 border border-purple-200 text-[11px] font-semibold">Negative Pressure</span>`
-              : ''
-          ].filter(Boolean).join('');
+          const roomCost = calculateRoomCost(r, plan);
+          const selectedAny = plan.purifier || plan.hepa_ac || plan.diy_pos || plan.vayu_fan;
 
           const cadrSummary = r.volume !== null
-            ? `ขนาด <strong>${formatNumber(r.volume, 1)} ลบ.ม.</strong>${u > 1 ? '/ห้อง' : ''} • ต้องการ <strong>${formatNumber(r.requiredCadr)} CADR</strong>${r.currentCadr > 0 ? ` • มีแล้ว <strong>${formatNumber(r.currentCadr)}</strong>` : ''}${r.shortfallCadr > 0 ? ` • <span class="text-rose-700 font-bold">ขาด ${formatNumber(r.shortfallCadr)} CADR</span>` : ''}`
-            : `<span class="text-amber-700 font-medium">รอสำรวจปริมาตรห้อง (ยังไม่คำนวณ CADR)</span>`;
+            ? `ขนาด ${formatNumber(r.volume, 1)} ลบ.ม.${u > 1 ? '/ห้อง' : ''} • ต้องการ ${formatNumber(r.requiredCadr)} CADR` +
+              (r.effectiveCadr > 0 ? ` (มีแล้ว ${formatNumber(r.effectiveCadr)} • ขาด ${formatNumber(r.shortfallCadr)})` : '')
+            : 'รอวัดขนาดห้อง (ยังไม่ระบุปริมาตร)';
 
           return `
-            <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm hover:border-brand-300 transition space-y-3">
-              <!-- Card Top -->
+            <article class="rounded-2xl bg-white border ${selectedAny ? 'border-slate-200' : 'border-slate-200/80 opacity-85'} p-4 shadow-sm hover:border-brand-300 transition space-y-3">
+              <!-- Top Row -->
               <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-                <div class="space-y-1">
+                <div class="min-w-0 space-y-1">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${v.badgeCls}">${v.short}</span>
                     <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold ${r.actionBadgeCls}">${escapeHtml(r.actionLabel)}</span>
                     ${u > 1 ? `<span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold">${u} ห้อง</span>` : ''}
                   </div>
-                  <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(r.room)}</h3>
-                  <div class="text-xs text-slate-500">${escapeHtml(r.building)}</div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(r.room)}</h3>
+                  <div class="text-xs text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span>${escapeHtml(r.building)}</span>
+                    <span>•</span>
+                    <span>${r.hasAC ? 'มีแอร์' : 'ไม่มีแอร์'}</span>
+                    <span>•</span>
+                    <span>เครื่องฟอกเดิม ${r.purifierCount} เครื่อง${u > 1 ? '/ห้อง' : ''}</span>
+                  </div>
                 </div>
 
-                <div class="text-left sm:text-right shrink-0">
-                  <div class="text-[11px] text-slate-400">งบประมาณห้องนี้</div>
-                  <div class="text-base font-bold ${roomCost > 0 ? 'text-brand-800' : 'text-slate-400'}">${formatNumber(roomCost)} บาท</div>
+                <!-- Room Cost & Detail Link -->
+                <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                  <div class="text-right">
+                    <div class="text-[10px] text-slate-400">งบประมาณห้องนี้</div>
+                    <div class="text-base font-bold ${roomCost > 0 ? 'text-brand-800' : 'text-slate-400'}">${formatNumber(roomCost)} ฿</div>
+                  </div>
                   <button type="button" onclick="openDetailModal('${r.id}')"
-                    class="text-[11px] font-semibold text-brand-700 hover:underline mt-0.5 cursor-pointer">
-                    ดูรายละเอียด →
+                    class="text-[11px] font-semibold text-brand-700 hover:text-brand-900 underline underline-offset-2 cursor-pointer">
+                    รายละเอียด →
                   </button>
                 </div>
               </div>
 
-              <!-- Equipment & CADR line -->
-              <div class="flex flex-wrap items-center gap-1.5">${equipChips}</div>
-              <div class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-                ${cadrSummary}
-                ${r.remark ? `<div class="mt-1 text-[11px] text-slate-500"><strong>หมายเหตุ:</strong> ${escapeHtml(r.remark)}</div>` : ''}
+              <!-- CADR Info Strip -->
+              <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-700 flex flex-wrap items-center justify-between gap-2">
+                <span>${cadrSummary}</span>
+                ${r.remark ? `<span class="text-amber-800 font-medium">หมายเหตุ: ${escapeHtml(r.remark)}</span>` : ''}
               </div>
 
-              <!-- 4 Interactive Method Checkboxes -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <!-- 4 Checkbox Options -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 <!-- Option 1: Air Purifier -->
                 <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${plan.purifier ? 'bg-brand-50/70 border-brand-300' : 'bg-white border-slate-200'} transition">
-                  <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer select-none">
+                  <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
                     <input type="checkbox" ${plan.purifier ? 'checked' : ''} onchange="togglePlanOption('${r.id}', 'purifier', this.checked)"
-                      class="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer" />
-                    <span>เครื่องฟอกอากาศ</span>
+                      class="w-4 h-4 rounded accent-brand-700 cursor-pointer shrink-0" />
+                    <div class="min-w-0">
+                      <div class="font-semibold text-slate-800 truncate">เครื่องฟอกอากาศ</div>
+                      <div class="text-[10px] text-slate-500">${formatNumber(state.cadr.unitCadr)} CADR/เครื่อง</div>
+                    </div>
                   </label>
-                  <div class="inline-flex items-center gap-1">
+                  <div class="flex items-center gap-1 shrink-0">
                     <button type="button" onclick="adjustPlanQty('${r.id}', 'purifierQty', -1)"
-                      class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">-</button>
-                    <span class="min-w-[2.2rem] text-center text-xs font-bold text-slate-900">${plan.purifierQty}</span>
+                      class="w-6 h-6 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700 cursor-pointer">−</button>
+                    <span class="w-7 text-center font-bold text-slate-900">${plan.purifierQty}</span>
                     <button type="button" onclick="adjustPlanQty('${r.id}', 'purifierQty', 1)"
-                      class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">+</button>
+                      class="w-6 h-6 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700 cursor-pointer">+</button>
                   </div>
                 </div>
 
-                <!-- Option 2: HEPA AC Filter -->
-                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${plan.hepa_ac ? 'bg-sky-50/70 border-sky-300' : 'bg-white border-slate-200'} transition cursor-pointer select-none">
-                  <span class="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                <!-- Option 2: HEPA Sheet on AC -->
+                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${plan.hepa_ac ? 'bg-sky-50/70 border-sky-300' : 'bg-white border-slate-200'} cursor-pointer transition">
+                  <div class="flex items-center gap-2 min-w-0">
                     <input type="checkbox" ${plan.hepa_ac ? 'checked' : ''} onchange="togglePlanOption('${r.id}', 'hepa_ac', this.checked)"
-                      class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 cursor-pointer" />
-                    <span>ติดแผ่น HEPA แอร์</span>
-                  </span>
-                  <span class="text-[11px] font-semibold text-slate-500">${u} ห้อง</span>
+                      class="w-4 h-4 rounded accent-sky-700 cursor-pointer shrink-0" />
+                    <div class="min-w-0">
+                      <div class="font-semibold text-slate-800 truncate">ติดแผ่น HEPA แอร์</div>
+                      <div class="text-[10px] text-slate-500">${u} ห้อง × ${formatNumber(state.unitPrices.hepa_ac)} ฿</div>
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-semibold text-slate-600 shrink-0">${formatNumber(u * state.unitPrices.hepa_ac)} ฿</span>
                 </label>
 
-                <!-- Option 3: DIY Positive NARIT -->
+                <!-- Option 3: DIY Positive Pressure (NARIT) -->
                 <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${plan.diy_pos ? 'bg-orange-50/70 border-orange-300' : 'bg-white border-slate-200'} transition">
-                  <label class="flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer select-none">
+                  <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
                     <input type="checkbox" ${plan.diy_pos ? 'checked' : ''} onchange="togglePlanOption('${r.id}', 'diy_pos', this.checked)"
-                      class="w-4 h-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer" />
-                    <div>
-                      <div>DIY Positive (NARIT)</div>
-                      <div class="text-[10px] font-normal text-slate-500">${formatNumber(plan.diyPosQty * DIY_POS_CADR)} ลบ.ม./ชม.</div>
+                      class="w-4 h-4 rounded accent-orange-600 cursor-pointer shrink-0" />
+                    <div class="min-w-0">
+                      <div class="font-semibold text-slate-800 truncate">DIY Positive (NARIT)</div>
+                      <div class="text-[10px] text-slate-500">${formatNumber(plan.diyPosQty * DIY_POS_CADR)} CADR รวม</div>
                     </div>
                   </label>
-                  <div class="inline-flex items-center gap-1">
+                  <div class="flex items-center gap-1 shrink-0">
                     <button type="button" onclick="adjustPlanQty('${r.id}', 'diyPosQty', -1)"
-                      class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">-</button>
-                    <span class="min-w-[2.2rem] text-center text-xs font-bold text-slate-900">${plan.diyPosQty}</span>
+                      class="w-6 h-6 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700 cursor-pointer">−</button>
+                    <span class="w-7 text-center font-bold text-slate-900">${plan.diyPosQty}</span>
                     <button type="button" onclick="adjustPlanQty('${r.id}', 'diyPosQty', 1)"
-                      class="w-6 h-6 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">+</button>
+                      class="w-6 h-6 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-bold text-slate-700 cursor-pointer">+</button>
                   </div>
                 </div>
 
                 <!-- Option 4: Vayu Fan Filter -->
-                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${plan.vayu_fan ? 'bg-slate-100 border-slate-400' : 'bg-white border-slate-200'} transition cursor-pointer select-none">
-                  <span class="flex items-center gap-2 text-xs font-semibold text-slate-800">
+                <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${plan.vayu_fan ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-slate-200'} cursor-pointer transition">
+                  <div class="flex items-center gap-2 min-w-0">
                     <input type="checkbox" ${plan.vayu_fan ? 'checked' : ''} onchange="togglePlanOption('${r.id}', 'vayu_fan', this.checked)"
-                      class="w-4 h-4 rounded border-slate-300 text-slate-700 focus:ring-slate-500 cursor-pointer" />
-                    <span>ถุงกรองพัดลม Vayu</span>
-                  </span>
-                  <span class="text-[11px] font-semibold text-slate-500">${u} ชุด</span>
+                      class="w-4 h-4 rounded accent-emerald-700 cursor-pointer shrink-0" />
+                    <div class="min-w-0">
+                      <div class="font-semibold text-slate-800 truncate">ถุงกรองพัดลม Vayu</div>
+                      <div class="text-[10px] text-slate-500">${u} ชุด × ${formatNumber(state.unitPrices.vayu_fan)} ฿</div>
+                    </div>
+                  </div>
+                  <span class="text-[11px] font-semibold text-slate-600 shrink-0">${formatNumber(u * state.unitPrices.vayu_fan)} ฿</span>
                 </label>
               </div>
-            </div>
+            </article>
           `;
         }).join('');
       }
 
-      // 3) Update Sticky Budget Calculator
-      let purifierQty = 0, hepaQty = 0, diyQty = 0, vayuQty = 0;
-      let coveredRooms = 0;
-      const urgencyCost = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      // อัปเดตกล่องสรุปงบประมาณด้านขวาและแถบลอยมือถือ
+      updateBudgetSidebar(filtered);
+    }
 
-      upgradeList.forEach(r => {
+    function updateBudgetSidebar(filteredUpgradeList) {
+      let purifierQty = 0;
+      let hepaQty = 0;
+      let diyQty = 0;
+      let vayuQty = 0;
+      let selectedRoomsCount = 0;
+      const totalRoomsCount = sumRooms(filteredUpgradeList);
+      const byUrgency = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+      filteredUpgradeList.forEach(r => {
         const p = getRoomPlan(r);
         const u = r.subRoomCount || 1;
-        const hasAny = p.purifier || p.hepa_ac || p.diy_pos || p.vayu_fan;
-        if (hasAny) coveredRooms += u;
+        const hasChoice = p.purifier || p.hepa_ac || p.diy_pos || p.vayu_fan;
+        if (hasChoice) selectedRoomsCount += u;
 
         if (p.purifier) purifierQty += (p.purifierQty || 0);
         if (p.hepa_ac) hepaQty += u;
         if (p.diy_pos) diyQty += (p.diyPosQty || 0);
         if (p.vayu_fan) vayuQty += u;
 
-        urgencyCost[r.vulnLevel] += calculateRoomCost(r);
+        byUrgency[r.vulnLevel] += calculateRoomCost(r, p);
       });
 
       const purifierCost = purifierQty * state.unitPrices.purifier;
@@ -2065,7 +2116,8 @@
       const grandTotal = purifierCost + hepaCost + diyCost + vayuCost;
 
       document.getElementById('budgetGrandTotal').textContent = formatNumber(grandTotal);
-      document.getElementById('budgetSelectedSummary').textContent = `เลือกวิธีแก้แล้ว ${formatNumber(coveredRooms)} ห้อง จาก ${formatNumber(totalUpgradeRooms)} ห้อง`;
+      document.getElementById('budgetSelectedSummary').textContent =
+        `เลือกวิธีแก้แล้ว ${formatNumber(selectedRoomsCount)} ห้อง จาก ${formatNumber(totalRoomsCount)} ห้อง`;
 
       document.getElementById('sumPurifierQty').textContent = formatNumber(purifierQty);
       document.getElementById('sumPurifierCost').textContent = `${formatNumber(purifierCost)} ฿`;
@@ -2076,77 +2128,104 @@
       document.getElementById('sumVayuQty').textContent = formatNumber(vayuQty);
       document.getElementById('sumVayuCost').textContent = `${formatNumber(vayuCost)} ฿`;
 
-      document.getElementById('budgetByUrgency').innerHTML = [1, 2, 3, 4].map(lv => `
-        <div class="flex items-center justify-between text-xs py-0.5">
-          <span class="inline-flex items-center gap-1.5 text-slate-600">
-            <span class="w-2 h-2 rounded-full ${VULN_META[lv].dotCls}"></span>
-            <span>${VULN_META[lv].short}</span>
-          </span>
-          <span class="font-semibold text-slate-800">${formatNumber(urgencyCost[lv])} ฿</span>
-        </div>
-      `).join('');
+      // แถบลอยมือถือ
+      document.getElementById('mobileBudgetTotal').textContent = formatNumber(grandTotal);
+      document.getElementById('mobileBudgetSub').textContent =
+        `เลือกวิธีแก้แล้ว ${formatNumber(selectedRoomsCount)} / ${formatNumber(totalRoomsCount)} ห้อง`;
+
+      // งบประมาณแยกตามความเร่งด่วน 1-4
+      const urgencyEl = document.getElementById('budgetByUrgency');
+      if (urgencyEl) {
+        urgencyEl.innerHTML = [1, 2, 3, 4].map(lvl => {
+          const v = VULN_META[lvl];
+          return `
+            <div class="flex items-center justify-between text-[11px] py-0.5">
+              <span class="text-slate-600 truncate pr-2">${v.short}</span>
+              <span class="font-bold text-slate-800 shrink-0">${formatNumber(byUrgency[lvl])} ฿</span>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function renderAuditView() {
-      const list = state.filtered.slice().sort((a, b) => a.sortScore - b.sortScore);
-      document.getElementById('auditTableSummary').textContent = `ทั้งหมด ${formatNumber(sumRooms(list))} ห้อง`;
+      const filtered = getTabFilteredRecords('audit').sort((a, b) => a.sortScore - b.sortScore || a.room.localeCompare(b.room, 'th'));
+      const totalRooms = sumRooms(filtered);
+
+      const summaryEl = document.getElementById('auditTableSummary');
+      if (summaryEl) summaryEl.textContent = `ทั้งหมด ${formatNumber(totalRooms)} ห้อง`;
 
       const tbody = document.getElementById('auditTableBody');
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">ไม่พบข้อมูลที่ตรงกับตัวกรอง</td></tr>`;
+      if (!tbody) return;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="px-4 py-8 text-center text-slate-500">ไม่พบข้อมูลห้องที่ตรงกับเงื่อนไขการค้นหา</td>
+          </tr>
+        `;
         return;
       }
 
-      tbody.innerHTML = list.map(r => {
+      tbody.innerHTML = filtered.map(r => {
         const v = VULN_META[r.vulnLevel];
         const u = r.subRoomCount || 1;
 
-        const equipTags = [
-          r.hasAC ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 text-[10px] font-medium">แอร์</span>` : `<span class="px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 text-[10px] font-medium">ไม่มีแอร์</span>`,
-          r.purifierCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-medium">ฟอก ${r.purifierCount}${u > 1 ? '/ห้อง' : ''}</span>` : '',
-          r.hasPositive ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-semibold">Positive</span>` : '',
-          r.hasNegative ? `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-semibold">Negative</span>` : '',
-          r.diyPositiveCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-semibold">DIY Pos ${r.diyPositiveCount}</span>` : ''
-        ].filter(Boolean).join(' ');
+        const equipBadges = [];
+        equipBadges.push(r.hasAC
+          ? `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200">มีแอร์</span>`
+          : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">ไม่มีแอร์</span>`);
+        if (r.purifierCount > 0) {
+          equipBadges.push(`<span class="px-2 py-0.5 rounded bg-brand-50 text-brand-800 border border-brand-200">ฟอก ${r.purifierCount} เครื่อง${u > 1 ? '/ห้อง' : ''}</span>`);
+        }
+        if (r.hasPositive) {
+          equipBadges.push(`<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">Positive</span>`);
+        }
+        if (r.diyPositiveCount > 0) {
+          equipBadges.push(`<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">DIY Pos ${r.diyPositiveCount}</span>`);
+        }
+        if (r.hasNegative) {
+          equipBadges.push(`<span class="px-2 py-0.5 rounded bg-purple-50 text-purple-800 border border-purple-200 font-semibold">Negative</span>`);
+        }
 
         const volCell = r.notNeedCadr
-          ? `${r.volume !== null ? `<div class="font-semibold text-slate-800">${formatNumber(r.volume, 1)} ลบ.ม.</div>` : ''}
-             <div class="text-[11px] font-semibold text-emerald-700">ผ่านแล้ว (ไม่ต้องคิด CADR)</div>
-             <div class="text-[10px] text-slate-500">มีระบบ Positive Pressure</div>`
+          ? `<div class="font-semibold text-emerald-700">ผ่านแล้ว (Positive)</div>
+             <div class="text-[10px] text-slate-500">${r.volume !== null ? `${formatNumber(r.volume, 1)} ลบ.ม.` : 'ไม่ต้องคำนวณ CADR'}</div>`
           : r.volume !== null
-          ? `<div class="font-semibold text-slate-800">${formatNumber(r.volume, 1)} ลบ.ม.${u > 1 ? '/ห้อง' : ''}</div>
-             <div class="text-[11px] text-slate-600">ต้องการ ${formatNumber(r.requiredCadr)} ${r.currentCadr > 0 ? `• มี ${formatNumber(r.currentCadr)}` : ''}</div>
-             ${r.shortfallCadr > 0 ? `<div class="text-[11px] font-bold text-rose-700">ขาด ${formatNumber(r.shortfallCadr)} CADR</div>` : `<div class="text-[11px] font-semibold text-emerald-700">CADR เพียงพอ</div>`}`
-          : `<span class="text-amber-700 font-medium">รอวัดขนาด</span>${r.currentCadr > 0 ? `<div class="text-[11px] text-slate-500">มี ${formatNumber(r.currentCadr)} CADR</div>` : ''}`;
+            ? `<div class="font-semibold text-slate-800">${formatNumber(r.volume, 1)} ลบ.ม.</div>
+               <div class="text-[10px] ${r.shortfallCadr > 0 ? 'text-rose-700 font-semibold' : 'text-emerald-700 font-semibold'}">
+                 ต้องการ ${formatNumber(r.requiredCadr)} CADR${r.shortfallCadr > 0 ? ` • ขาด ${formatNumber(r.shortfallCadr)}` : ' • เพียงพอ'}
+               </div>`
+            : `<span class="text-amber-700 font-semibold">รอวัดขนาด</span>`;
 
         const regBadge = r.regStatus === 'CONT'
-          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">68 → 69</span>`
+          ? `<span class="px-2 py-0.5 rounded-full bg-brand-50 text-brand-800 border border-brand-200 font-bold">68 → 69</span>`
           : r.regStatus === 'NEW69'
-          ? `<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold">ใหม่ปี 69</span>`
+          ? `<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 font-bold">ใหม่ปี 69</span>`
           : r.regStatus === 'DROPPED69'
-          ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-bold">หลุดปี 69</span>`
-          : `<span class="text-slate-400 text-[10px]">ยังไม่ลง</span>`;
+          ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200 font-bold">ปี 68 เท่านั้น</span>`
+          : `<span class="text-slate-400">-</span>`;
 
         return `
-          <tr onclick="openDetailModal('${r.id}')" class="hover:bg-brand-50/40 transition cursor-pointer">
+          <tr onclick="openDetailModal('${r.id}')" class="hover:bg-slate-50/90 transition cursor-pointer">
             <td class="px-4 py-3">
               <div class="font-bold text-slate-900">${escapeHtml(r.room)}</div>
               <div class="text-[11px] text-slate-500">${escapeHtml(r.building)}</div>
             </td>
             <td class="px-3 py-3 text-center">
-              <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg ${u > 1 ? 'bg-slate-900 text-white font-bold' : 'bg-slate-100 text-slate-700 font-semibold'}">${u}</span>
+              <span class="inline-flex items-center justify-center min-w-[2rem] px-2 py-0.5 rounded-lg font-bold ${u > 1 ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}">${u}</span>
+            </td>
+            <td class="px-3 py-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${v.badgeCls}">ระดับ ${r.vulnLevel}</span>
             </td>
             <td class="px-3 py-3">
-              <span class="inline-block px-2 py-0.5 rounded-md border text-[10px] font-bold ${v.badgeCls}">${v.short}</span>
+              <div class="flex flex-wrap gap-1 text-[10px]">${equipBadges.join('')}</div>
             </td>
-            <td class="px-3 py-3">
-              <div class="flex flex-wrap gap-1">${equipTags}</div>
+            <td class="px-3 py-3 whitespace-nowrap">${volCell}</td>
+            <td class="px-3 py-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${r.actionBadgeCls}">${escapeHtml(r.actionLabel)}</span>
             </td>
-            <td class="px-3 py-3">${volCell}</td>
-            <td class="px-3 py-3">
-              <span class="inline-block px-2 py-0.5 rounded-md border text-[10px] font-bold ${r.actionBadgeCls}">${escapeHtml(r.actionLabel)}</span>
-            </td>
-            <td class="px-3 py-3 text-center">${regBadge}</td>
+            <td class="px-3 py-3 text-center whitespace-nowrap text-[11px]">${regBadge}</td>
           </tr>
         `;
       }).join('');
@@ -2156,22 +2235,20 @@
       const grid = document.getElementById('criteriaGrid');
       if (!grid) return;
 
-      grid.innerHTML = DOH_CRITERIA_GROUPS.map(g => `
+      grid.innerHTML = DOH_CRITERIA_GROUPS.map(group => `
         <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-            <h3 class="text-sm font-bold text-slate-900">${escapeHtml(g.title)}</h3>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 shrink-0">${escapeHtml(g.badge)}</span>
+          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <h3 class="text-sm font-bold text-slate-900">${escapeHtml(group.title)}</h3>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">${escapeHtml(group.badge)}</span>
           </div>
-          <ol class="space-y-2.5 text-xs text-slate-700">
-            ${g.items.map(it => `
-              <li class="flex items-start gap-2.5 p-2.5 rounded-xl ${it.mandatory ? 'bg-rose-50/70 border border-rose-200' : it.highlight ? 'bg-brand-50/70 border border-brand-200' : 'bg-slate-50 border border-slate-100'}">
-                <span class="w-6 h-6 rounded-lg ${it.mandatory ? 'bg-rose-600 text-white' : it.highlight ? 'bg-brand-700 text-white' : 'bg-white text-slate-700 border border-slate-200'} text-[11px] font-bold flex items-center justify-center shrink-0">
-                  ${it.no}
-                </span>
-                <div class="leading-relaxed">
-                  ${it.mandatory ? `<span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold mr-1">เกณฑ์บังคับ</span>` : ''}
-                  ${it.highlight ? `<span class="inline-block px-1.5 py-0.5 rounded bg-brand-100 text-brand-800 text-[10px] font-bold mr-1">เกณฑ์ PM2.5</span>` : ''}
-                  <span>${escapeHtml(it.text)}</span>
+          <ol class="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+            ${group.items.map(item => `
+              <li class="flex items-start gap-2.5 p-2.5 rounded-xl ${item.mandatory ? 'bg-rose-50/70 border border-rose-200' : item.highlight ? 'bg-amber-50/70 border border-amber-200' : 'bg-slate-50/70 border border-slate-100'}">
+                <span class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-bold shrink-0 ${item.mandatory ? 'bg-rose-600 text-white' : item.highlight ? 'bg-amber-500 text-white' : 'bg-brand-700 text-white'}">${item.no}</span>
+                <div class="flex-1">
+                  ${item.mandatory ? '<span class="inline-block mb-0.5 px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">เกณฑ์บังคับ</span> ' : ''}
+                  ${item.highlight ? '<span class="inline-block mb-0.5 px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">เกณฑ์วัด PM2.5</span> ' : ''}
+                  <span>${escapeHtml(item.text)}</span>
                 </div>
               </li>
             `).join('')}
@@ -2181,7 +2258,7 @@
     }
 
     // =========================================================================
-    // 9. MODALS (DETAIL, READY AUDIT, COLUMN INSPECTOR, VAYU)
+    // 10. MODALS (DETAIL & VAYU)
     // =========================================================================
     function openModal(id) {
       const el = document.getElementById(id);
@@ -2208,7 +2285,7 @@
       const v = VULN_META[r.vulnLevel];
       const u = r.subRoomCount || 1;
       document.getElementById('detailTitle').textContent = r.room + (u > 1 ? ` (${u} ห้อง)` : '');
-      document.getElementById('detailSubtitle').textContent = `${r.building} • แถวที่ ${r.rowIndex} ในชีต "${SHEET_NAME}"`;
+      document.getElementById('detailSubtitle').textContent = r.building;
 
       const pressureText = r.hasPositive && r.diyPositiveCount > 0
         ? `Positive Pressure + DIY ${r.diyPositiveCount} ชุด`
@@ -2237,7 +2314,7 @@
           <div class="p-3 rounded-xl border border-slate-200 bg-white">
             <div class="text-slate-500">เครื่องปรับอากาศ / เครื่องฟอกเดิม</div>
             <div class="font-bold text-slate-900 mt-0.5">${r.hasAC ? 'มีเครื่องปรับอากาศ' : 'ไม่มีเครื่องปรับอากาศ'} • เครื่องฟอก ${r.purifierCount} เครื่อง${u > 1 ? '/ห้อง' : ''}</div>
-            ${r.hasExplicitCadr ? `<div class="text-[11px] text-brand-700 font-semibold mt-0.5">ค่า CADR เดิม (คอลัมน์ G): ${formatNumber(r.existingCadr)} CADR/ห้อง</div>` : ''}
+            ${r.hasExplicitCadr ? `<div class="text-[11px] text-brand-700 font-semibold mt-0.5">ค่า CADR เดิม: ${formatNumber(r.existingCadr)} CADR/ห้อง</div>` : ''}
           </div>
 
           <div class="p-3 rounded-xl border border-slate-200 bg-white">
@@ -2267,7 +2344,7 @@
 
           ${r.remark ? `
             <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/50 sm:col-span-2">
-              <div class="text-amber-800 font-bold">หมายเหตุจากแบบสำรวจ (คอลัมน์ K)</div>
+              <div class="text-amber-800 font-bold">หมายเหตุจากแบบสำรวจ</div>
               <div class="text-slate-800 mt-0.5">${escapeHtml(r.remark)}</div>
             </div>
           ` : ''}
@@ -2277,164 +2354,8 @@
       openModal('detailModal');
     }
 
-    function openReadyAuditModal() {
-      const list = state.filtered;
-      const readyList = list.filter(r => r.actionCode === 'READY');
-      const reg69NotReady = list.filter(r => r.reg69 && r.actionCode !== 'READY');
-
-      const body = document.getElementById('readyAuditBody');
-      body.innerHTML = `
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <h4 class="text-sm font-bold text-emerald-800">1. ห้องที่จัดว่า "พร้อมรับฝุ่นแล้ว" (${formatNumber(sumRooms(readyList))} ห้อง)</h4>
-          </div>
-          ${readyList.length === 0
-            ? `<div class="p-3 rounded-xl bg-slate-50 text-slate-500">ไม่มีรายการในกลุ่มนี้</div>`
-            : `<div class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="min-w-full divide-y divide-slate-200 text-xs">
-                  <thead class="bg-emerald-50 text-emerald-900 font-bold">
-                    <tr>
-                      <th class="px-3 py-2 text-left">ห้อง / อาคาร</th>
-                      <th class="px-2 py-2 text-center">จำนวน</th>
-                      <th class="px-3 py-2 text-left">เหตุผลที่ผ่านเกณฑ์</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100">
-                    ${readyList.map(r => `
-                      <tr>
-                        <td class="px-3 py-2"><div class="font-semibold text-slate-900">${escapeHtml(r.room)}</div><div class="text-[10px] text-slate-500">${escapeHtml(r.building)}</div></td>
-                        <td class="px-2 py-2 text-center font-bold">${r.subRoomCount}</td>
-                        <td class="px-3 py-2 text-emerald-800">${escapeHtml(r.actionLabel)}${!r.notNeedCadr && r.requiredCadr ? ` (มี ${formatNumber(r.currentCadr)} / ต้องการ ${formatNumber(r.requiredCadr)} CADR)` : ' — ไม่ต้องคำนวณ CADR'}</td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>`
-          }
-        </div>
-
-        <div class="space-y-2 pt-2 border-t border-slate-200">
-          <h4 class="text-sm font-bold text-amber-800">2. ห้องที่ขึ้นทะเบียนปี 69 แต่ยังอยู่ในกลุ่มต้องปรับปรุง (${formatNumber(sumRooms(reg69NotReady))} ห้อง)</h4>
-          <p class="text-[11px] text-slate-500">ห้องกลุ่มนี้ขึ้นทะเบียนปี 69 แล้ว แต่ระบบยังแนะนำให้ตรวจสอบ/เติมเครื่องฟอกเพิ่มเนื่องจากค่า CADR เดิมต่ำกว่าเกณฑ์ ${state.cadr.ach} ACH หรือยังไม่ได้ระบุขนาดห้อง</p>
-          ${reg69NotReady.length === 0
-            ? `<div class="p-3 rounded-xl bg-emerald-50 text-emerald-800 font-semibold">ห้องที่ขึ้นทะเบียนปี 69 ทุกห้องผ่านเกณฑ์พร้อมใช้งานแล้วทั้งหมด</div>`
-            : `<div class="overflow-x-auto border border-slate-200 rounded-xl">
-                <table class="min-w-full divide-y divide-slate-200 text-xs">
-                  <thead class="bg-amber-50 text-amber-900 font-bold">
-                    <tr>
-                      <th class="px-3 py-2 text-left">ห้อง / อาคาร</th>
-                      <th class="px-2 py-2 text-center">จำนวน</th>
-                      <th class="px-3 py-2 text-left">สถานะ CADR ณ ${state.cadr.ach} ACH</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100">
-                    ${reg69NotReady.map(r => `
-                      <tr>
-                        <td class="px-3 py-2"><div class="font-semibold text-slate-900">${escapeHtml(r.room)}</div><div class="text-[10px] text-slate-500">${escapeHtml(r.building)}</div></td>
-                        <td class="px-2 py-2 text-center font-bold">${r.subRoomCount}</td>
-                        <td class="px-3 py-2 text-amber-900">
-                          ${r.volume !== null
-                            ? `ปริมาตร ${formatNumber(r.volume, 1)} ลบ.ม. • มี ${formatNumber(r.currentCadr)} / ต้องการ ${formatNumber(r.requiredCadr)} CADR (ขาด ${formatNumber(r.shortfallCadr)})`
-                            : `${escapeHtml(r.actionLabel)} (ยังไม่ระบุปริมาตรห้อง)`}
-                        </td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>`
-          }
-        </div>
-      `;
-
-      openModal('readyAuditModal');
-    }
-
-    function openColumnMapModal() {
-      const colLetter = i => {
-        let s = '';
-        let n = i;
-        while (n >= 0) {
-          s = String.fromCharCode((n % 26) + 65) + s;
-          n = Math.floor(n / 26) - 1;
-        }
-        return s;
-      };
-
-      const fieldLabels = {
-        building: 'อาคาร',
-        room: 'ชื่อ/รายละเอียดห้อง',
-        system: 'ระบบปรับอากาศ/กรองฝุ่น (รวม)',
-        hasAC: 'เครื่องปรับอากาศ (แอร์)',
-        purifierCount: 'จำนวนเครื่องฟอกอากาศ',
-        existingCadr: 'ค่า CADR เดิม (คอลัมน์ G)',
-        diyPos: 'DIY Positive Pressure',
-        positive: 'Positive Pressure',
-        negative: 'Negative Pressure',
-        remark: 'หมายเหตุ (คอลัมน์ K)',
-        reg68: 'ลงทะเบียนปี 68',
-        reg69: 'ลงทะเบียนปี 69',
-        volume: 'ปริมาตรห้อง (ลบ.ม.)'
-      };
-
-      const multiRows = state.records.filter(r => r.subRoomCount > 1);
-
-      document.getElementById('columnMapBody').innerHTML = `
-        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1">
-          <div><strong>ชีตที่เชื่อมต่อ:</strong> ${escapeHtml(SHEET_NAME)} (gid=${SHEET_GID})</div>
-          <div><strong>ช่องทางดึงข้อมูล:</strong> ${escapeHtml(state.fetchMethod || '-')}</div>
-          <div><strong>จำนวนแถวข้อมูล:</strong> ${state.records.length} แถว = <strong>${formatNumber(sumRooms(state.records))} ห้องจริง</strong></div>
-        </div>
-
-        <div>
-          <h4 class="font-bold text-slate-900 mb-2">ผลการจับคู่คอลัมน์อัตโนมัติ</h4>
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="min-w-full divide-y divide-slate-200 text-xs">
-              <thead class="bg-slate-50 font-bold text-slate-600">
-                <tr>
-                  <th class="px-3 py-2 text-left">ฟิลด์ในระบบ</th>
-                  <th class="px-3 py-2 text-center">คอลัมน์</th>
-                  <th class="px-3 py-2 text-left">ชื่อหัวคอลัมน์ในชีต</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100">
-                ${Object.entries(fieldLabels).map(([k, label]) => {
-                  const idx = state.colMap[k];
-                  const found = idx !== undefined && idx >= 0;
-                  return `
-                    <tr>
-                      <td class="px-3 py-2 font-semibold text-slate-800">${label}</td>
-                      <td class="px-3 py-2 text-center font-bold ${found ? 'text-brand-700' : 'text-slate-400'}">${found ? colLetter(idx) : '-'}</td>
-                      <td class="px-3 py-2 ${found ? 'text-slate-700' : 'text-rose-500'}">${found ? escapeHtml(state.rawHeaders[idx] || '(หัวคอลัมน์ว่าง)') : '(ไม่พบคอลัมน์)'}</td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div>
-          <h4 class="font-bold text-slate-900 mb-2">แถวที่ระบบนับรวมหลายห้องย่อยจากคอลัมน์หมายเหตุ (${multiRows.length} แถว = ${formatNumber(sumRooms(multiRows))} ห้อง)</h4>
-          <div class="space-y-1.5">
-            ${multiRows.map(r => `
-              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                <div>
-                  <span class="font-bold text-slate-900">${escapeHtml(r.room)}</span>
-                  <span class="text-slate-500"> (${escapeHtml(r.building)})</span>
-                  ${r.remark ? `<div class="text-[11px] text-slate-500">หมายเหตุ: ${escapeHtml(r.remark)}</div>` : ''}
-                </div>
-                <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-bold shrink-0">${r.subRoomCount} ห้อง</span>
-              </div>
-            `).join('') || '<div class="text-slate-500">ไม่พบแถวหลายห้องย่อย</div>'}
-          </div>
-        </div>
-      `;
-
-      openModal('columnMapModal');
-    }
-
     // =========================================================================
-    // 10. COPY & EXPORT UTILITIES (NO alert() / NO navigator.clipboard issues)
+    // 11. COPY & TOAST UTILITIES
     // =========================================================================
     let toastTimer = null;
     function showToast(msg) {
@@ -2465,7 +2386,10 @@
     }
 
     function copyBudgetSummary() {
-      const upgradeList = state.filtered.filter(r => r.needsUpgrade).sort((a, b) => a.sortScore - b.sortScore);
+      const upgradeList = getTabFilteredRecords('priority')
+        .filter(r => r.needsUpgrade)
+        .sort((a, b) => a.sortScore - b.sortScore);
+
       let pQty = 0, hQty = 0, dQty = 0, vQty = 0;
       upgradeList.forEach(r => {
         const p = getRoomPlan(r);
@@ -2475,7 +2399,12 @@
         if (p.diy_pos) dQty += (p.diyPosQty || 0);
         if (p.vayu_fan) vQty += u;
       });
-      const total = pQty * state.unitPrices.purifier + hQty * state.unitPrices.hepa_ac + dQty * state.unitPrices.diy_pos + vQty * state.unitPrices.vayu_fan;
+
+      const total =
+        pQty * state.unitPrices.purifier +
+        hQty * state.unitPrices.hepa_ac +
+        dQty * state.unitPrices.diy_pos +
+        vQty * state.unitPrices.vayu_fan;
 
       const lines = [
         `สรุปแผนปรับปรุงและประมาณการงบประมาณห้องปลอดฝุ่น 2569`,
@@ -2498,7 +2427,7 @@
     }
 
     // =========================================================================
-    // 11. MAIN DATA LOADER & INITIALIZATION
+    // 12. MAIN DATA LOADER & INITIALIZATION
     // =========================================================================
     async function loadLiveData(isManual = false) {
       const loadingBox = document.getElementById('loadingBox');
@@ -2520,7 +2449,7 @@
         state.lastUpdated = new Date();
 
         populateBuildingFilter();
-        applyFilters();
+        renderAllViews();
 
         loadingBox.classList.add('hidden');
         switchTab(state.activeTab);
@@ -2529,7 +2458,7 @@
         syncDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         syncText.textContent = `ซิงก์สดแล้ว (${timeStr} น. • ${formatNumber(sumRooms(state.records))} ห้อง)`;
 
-        if (isManual) showToast('รีเฟรชข้อมูลล่าสุดจาก Google Sheet เรียบร้อยแล้ว');
+        if (isManual) showToast('รีเฟรชข้อมูลล่าสุดเรียบร้อยแล้ว');
       } catch (err) {
         loadingBox.classList.add('hidden');
         errorBanner.classList.remove('hidden');
@@ -2538,12 +2467,22 @@
         syncText.textContent = 'เชื่อมต่อไม่สำเร็จ';
       } finally {
         if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+        updateStickyOffsets();
       }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      updateStickyOffsets();
       renderCriteriaView();
       loadLiveData(false);
+    });
+
+    window.addEventListener('resize', updateStickyOffsets);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal('detailModal');
+        closeModal('vayuModal');
+      }
     });
   </script>
 </body>
