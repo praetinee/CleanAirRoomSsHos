@@ -522,8 +522,9 @@
               <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 border border-sky-300 font-semibold">
                 <span class="w-2 h-2 rounded-full bg-sky-500"></span> ระดับ 4 สำนักงาน
               </span>
-              <span class="inline-flex items-center gap-1 text-purple-800 font-medium ml-auto">
-                <span>⚠️ = ห้อง Negative Pressure</span>
+              <span class="inline-flex items-center gap-1.5 text-purple-800 font-medium ml-auto">
+                <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-300 text-[11px] font-extrabold leading-none">N</span>
+                <span>= ห้อง Negative Pressure</span>
               </span>
             </div>
           </div>
@@ -635,6 +636,16 @@
               </svg>
               <span>คัดลอกสรุปแผนและงบประมาณ</span>
             </button>
+
+            <!-- Warning & Price Disclaimer Notes -->
+            <div class="rounded-xl bg-amber-50/90 border border-amber-200 p-3 text-[11px] text-amber-950 space-y-1.5 leading-relaxed">
+              <p>
+                <strong>เตือนก่อนปิดหน้านี้:</strong> กรุณากดคัดลอกแล้วรีบนำไป<strong>วาง (Paste)</strong> เก็บไว้ก่อนปิดหน้านี้ (เช่น วางใน LINE, Note หรือเอกสาร) หากปิดหรือรีเฟรชหน้าเว็บ แผนที่ปรับไว้จะหายและกลับไปเป็นค่าเริ่มต้น
+              </p>
+              <p class="pt-1.5 border-t border-amber-200/80">
+                <strong>หมายเหตุราคา:</strong> ราคาอุปกรณ์และงบประมาณที่แสดงเป็นเพียงราคาประมาณการเบื้องต้นเท่านั้น ไม่ใช่ราคาจัดซื้อจริง
+              </p>
+            </div>
           </div>
         </aside>
       </div>
@@ -2165,7 +2176,7 @@
                   onclick="openRoomActionModal('${r.id}')"
                   onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRoomActionModal('${r.id}');}"
                   class="room-chip inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold shadow-xs cursor-grab active:cursor-grabbing transition ${v.chipCls}">
-                  ${r.hasNegative ? `<span class="text-[11px] leading-none" title="ห้อง Negative Pressure">⚠️</span>` : ''}
+                  ${r.hasNegative ? `<span class="inline-flex items-center justify-center px-1 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-300 text-[11px] font-extrabold leading-none shrink-0" title="ห้อง Negative Pressure">N</span>` : ''}
                   <span class="leading-tight">${escapeHtml(r.room)}</span>
                   <span class="px-1.5 py-0.2 rounded-md text-[11px] font-bold leading-tight ${v.qtyPillCls}">(${bracketText}${isCustom ? '*' : ''})</span>
                 </div>
@@ -2410,7 +2421,9 @@
       const currentCost = getRoomCostForMethod(r, currentMethod);
 
       document.getElementById('actionModalTitle').textContent = r.room + (u > 1 ? ` (${u} ห้อง)` : '');
-      document.getElementById('actionModalSubtitle').textContent = `${r.building} • ${r.hasAC ? 'มีแอร์' : 'ไม่มีแอร์'}${r.hasNegative ? ' • ⚠️ Negative Pressure' : ''}`;
+      document.getElementById('actionModalSubtitle').innerHTML =
+        `${escapeHtml(r.building)} • ${r.hasAC ? 'มีแอร์' : 'ไม่มีแอร์'}` +
+        (r.hasNegative ? ` • <span class="inline-flex items-center gap-1 font-bold text-purple-700"><span class="inline-flex items-center justify-center px-1 py-0.5 rounded bg-purple-100 border border-purple-300 text-[10px] font-extrabold leading-none">N</span> Negative Pressure</span>` : '');
 
       const cadrLine = r.volume !== null
         ? `ขนาด ${formatNumber(r.volume, 1)} ลบ.ม.${u > 1 ? '/ห้อง' : ''} • ต้องการ ${formatNumber(r.requiredCadr)} CADR${r.shortfallCadr > 0 ? ` (ขาด ${formatNumber(r.shortfallCadr)})` : ''}`
@@ -2666,15 +2679,18 @@
         `3) ติดแผ่นกรอง HEPA ที่แอร์: ${formatNumber(hQty)} ห้อง x ${formatNumber(state.unitPrices.hepa_ac)} = ${formatNumber(hCost)} บาท`,
         `--------------------------------------------------`,
         `ประมาณการงบประมาณรวมทั้งสิ้น: ${formatNumber(total)} บาท`,
+        `*หมายเหตุ: ราคาอุปกรณ์และงบประมาณข้างต้นเป็นเพียงราคาประมาณการเบื้องต้นเท่านั้น ไม่ใช่ราคาจัดซื้อจริง`,
         ``,
         groups.purifier.length ? `[เครื่องฟอกอากาศ] ${groups.purifier.join(', ')}` : '',
         groups.diy_pos.length ? `[DIY Positive] ${groups.diy_pos.join(', ')}` : '',
         groups.hepa_ac.length ? `[ติดแผ่น HEPA ที่แอร์] ${groups.hepa_ac.join(', ')}` : '',
-        groups.defer.length ? `[ชะลอไว้ก่อน] ${groups.defer.join(', ')}` : ''
+        groups.defer.length ? `[ชะลอไว้ก่อน] ${groups.defer.join(', ')}` : '',
+        `--------------------------------------------------`,
+        `หมายเหตุราคา: ราคาอุปกรณ์และงบประมาณที่แสดงเป็นเพียงราคาประมาณการเบื้องต้นเท่านั้น ไม่ใช่ราคาจัดซื้อจริง`
       ].filter(line => line !== '');
 
       if (copyTextFallback(lines.join('\n'))) {
-        showToast('คัดลอกสรุปแผนและงบประมาณลงคลิปบอร์ดแล้ว');
+        showToast('คัดลอกแล้ว! กรุณานำไปกดวาง (Paste) เก็บไว้ใน LINE, Note หรือเอกสารก่อนปิดหน้านี้');
       } else {
         showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาลองใหม่อีกครั้ง', 'error');
       }
