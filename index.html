@@ -502,7 +502,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
                 <h2 class="text-sm sm:text-base font-bold text-slate-900">จัดกลุ่มแผนปรับปรุงห้องปลอดฝุ่น (ลากวาง หรือคลิกที่ป้ายห้อง)</h2>
-                <p class="text-xs text-slate-500">ตัวเลขในวงเล็บ <strong>(จำนวน)</strong> จะปรับตามสูตรของกรอบที่วางโดยอัตโนมัติ • คลิกที่ป้ายห้องเพื่อย้ายกรอบหรือปรับจำนวนเองได้</p>
+                <p class="text-xs text-slate-500">เรียงจากห้องที่เปราะบางและเร่งด่วนที่สุดไปหาน้อยสุดในทุกกรอบ • ตัวเลขในวงเล็บ <strong>(จำนวน)</strong> ปรับอัตโนมัติตามกรอบที่วาง</p>
               </div>
               <span id="priorityCountBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto shrink-0">-</span>
             </div>
@@ -1001,6 +1001,13 @@
       return String(val ?? '').replace(/\s+/g, ' ').trim();
     }
 
+    // ฟังก์ชันเรียงรายชื่อห้องตามความเร่งด่วน (ระดับ 1 -> 4) และเรียงตามชื่อห้อง ก-ฮ ภายในระดับเดียวกัน
+    function compareRoomsByUrgency(a, b) {
+      return (a.vulnLevel - b.vulnLevel) ||
+        (a.room || '').localeCompare(b.room || '', 'th') ||
+        (a.building || '').localeCompare(b.building || '', 'th');
+    }
+
     // =========================================================================
     // 5. GOOGLE SHEET LIVE DATA FETCHING (SHEET: การตอบแบบฟอร์ม 1)
     // =========================================================================
@@ -1362,31 +1369,103 @@
       return s;
     }
 
-    function classifyVulnerability(roomName, buildingName, remark) {
+    // จัดระดับความเปราะบางหลัก (1–4) พร้อมลำดับย่อยเชิงคลินิกภายในแต่ละสี
+    function classifyVulnerabilityDetail(roomName, buildingName, remark) {
       const text = `${roomName} ${buildingName} ${remark}`.toLowerCase();
 
-      // ระดับ 3 กรณีเฉพาะ: คลินิกมลพิษ
+      // ระดับ 3 กรณีเฉพาะ: คลินิกมลพิษ (ตรวจก่อนเพื่อไม่ให้ไปชนคำอื่น)
       if (/(คลินิกมลพิษ|มลพิษ)/.test(text)) {
-        return 3;
+        return { level: 3, subRank: 301, subLabel: 'คลินิกมลพิษ' };
       }
 
-      // ระดับ 1: วิกฤต / ฉุกเฉิน / หอผู้ป่วยใน / ผ่าตัด / ทารก / ไตเทียม / แยกโรค
-      if (/(icu|nicu|picu|ccu|er\b|ฉุกเฉิน|อุบัติเหตุ|ผ่าตัด|\bor\b|sterile|ห้องคลอด|\blr\b|ไตเทียม|ฟอกไต|หอผู้ป่วย|ward|ผู้ป่วยใน|พิเศษ\s*f|พิเศษชั้น|f6|f7|mb6|mb7|ทารก|แรกเกิด|หลังคลอด|เคมีบำบัด|ส่องกล้อง|แยกผู้ป่วย|ห้องแยก|วัณโรค|tb\b|ผู้ป่วยหนัก)/.test(text)) {
-        return 1;
+      // ===== ระดับ 1 (สีแดง): วิกฤต / ฉุกเฉิน / หอผู้ป่วยใน (เรียงจากเปราะบางสูงสุด → น้อยลง) =====
+      if (/(nicu|picu|ทารกแรกเกิด|ทารกวิกฤต|ทารก|แรกเกิด|nursery|sick\s*nb)/.test(text)) {
+        return { level: 1, subRank: 101, subLabel: 'ทารกแรกเกิด / วิกฤตเด็ก' };
+      }
+      if (/(icu|ccu|ผู้ป่วยหนัก|หอผู้ป่วยวิกฤต|วิกฤต)/.test(text)) {
+        return { level: 1, subRank: 102, subLabel: 'หอผู้ป่วยวิกฤต (ICU/CCU)' };
+      }
+      if (/(ผ่าตัด|\bor\b|sterile|ปราศจากเชื้อ|ส่องกล้อง)/.test(text)) {
+        return { level: 1, subRank: 103, subLabel: 'ห้องผ่าตัด / ปลอดเชื้อ' };
+      }
+      if (/(ห้องคลอด|\blr\b|รอคลอด|หลังคลอด|สูติกรรม|ผู้คลอด)/.test(text)) {
+        return { level: 1, subRank: 104, subLabel: 'ห้องคลอด / หลังคลอด' };
+      }
+      if (/(er\b|ฉุกเฉิน|อุบัติเหตุ|กู้ชีพ|resus)/.test(text)) {
+        return { level: 1, subRank: 105, subLabel: 'อุบัติเหตุ-ฉุกเฉิน (ER)' };
+      }
+      if (/(ไตเทียม|ฟอกไต|เคมีบำบัด|คีโม|chemo|hemo)/.test(text)) {
+        return { level: 1, subRank: 106, subLabel: 'ไตเทียม / เคมีบำบัด' };
+      }
+      if (/(แยกผู้ป่วย|ห้องแยก|วัณโรค|\btb\b|airborne|แยกโรค|หอผู้ป่วยเด็ก|กุมาร.*(?:ward|ผู้ป่วยใน|หอผู้ป่วย))/.test(text)) {
+        return { level: 1, subRank: 107, subLabel: 'ห้องแยกโรค / หอผู้ป่วยเด็ก' };
+      }
+      if (/(หอผู้ป่วยพิเศษ|ห้องพิเศษ|พิเศษ\s*f|พิเศษชั้น|f6|f7|mb6|mb7|vip)/.test(text)) {
+        return { level: 1, subRank: 109, subLabel: 'หอผู้ป่วยพิเศษ' };
+      }
+      if (/(หอผู้ป่วย|ward|ผู้ป่วยใน)/.test(text)) {
+        return { level: 1, subRank: 108, subLabel: 'หอผู้ป่วยในสามัญ' };
       }
 
-      // ระดับ 2: กลุ่มเสี่ยง / คลินิกเฉพาะทาง / ทันตกรรม / แม่และเด็ก / ผู้สูงอายุ
-      if (/(anc|ฝากครรภ์|คลินิกเด็ก|wcc|หอบหืด|copd|โรคหัวใจ|เบาหวาน|ความดัน|คลินิกพิเศษ|เฉพาะทาง|ทันตกรรม|ห้องฟัน|ฟัน|กายภาพ|ฟื้นฟู|ผู้สูงอายุ|จิตเวช|คลินิกตา|หู\s*คอ\s*จมูก|นรีเวช|สูติ|รังสี|เอกซเรย์|x-ray|ตรวจภายใน|ทำแผล|ฉีดยา)/.test(text)) {
-        return 2;
+      // ===== ระดับ 2 (สีส้ม): กลุ่มเสี่ยง / คลินิกเฉพาะทาง =====
+      if (/(คลินิกเด็ก|wcc|กุมาร|เด็กดี|วัคซีนเด็ก)/.test(text)) {
+        return { level: 2, subRank: 201, subLabel: 'คลินิกเด็ก / WCC' };
+      }
+      if (/(anc|ฝากครรภ์|นรีเวช|สูติ|ตรวจภายใน)/.test(text)) {
+        return { level: 2, subRank: 202, subLabel: 'ฝากครรภ์ (ANC) / สูติ-นรีเวช' };
+      }
+      if (/(หอบหืด|copd|โรคหัวใจ|หัวใจ|โรคปอด|ทางเดินหายใจ|asthma)/.test(text)) {
+        return { level: 2, subRank: 203, subLabel: 'คลินิกโรคทางเดินหายใจ / หัวใจ' };
+      }
+      if (/(ผู้สูงอายุ|เบาหวาน|ความดัน|ncd|โรคเรื้อรัง)/.test(text)) {
+        return { level: 2, subRank: 204, subLabel: 'ผู้สูงอายุ / โรคเรื้อรัง (NCD)' };
+      }
+      if (/(ทันตกรรม|ห้องฟัน|ฟัน|dental)/.test(text)) {
+        return { level: 2, subRank: 205, subLabel: 'ทันตกรรม' };
+      }
+      if (/(กายภาพ|ฟื้นฟู|rehab)/.test(text)) {
+        return { level: 2, subRank: 206, subLabel: 'กายภาพบำบัด / ฟื้นฟู' };
+      }
+      if (/(คลินิกพิเศษ|เฉพาะทาง|จิตเวช|คลินิกตา|จักษุ|หู\s*คอ\s*จมูก|ent\b|รังสี|เอกซเรย์|x-ray|ทำแผล|ฉีดยา|ตรวจพิเศษ)/.test(text)) {
+        return { level: 2, subRank: 207, subLabel: 'คลินิกเฉพาะทาง / หัตถการ' };
       }
 
-      // ระดับ 3: บริการผู้ป่วยนอกทั่วไป / โถงพักคอย / ห้องยา / ห้องตรวจทั่วไป
-      if (/(opd|ผู้ป่วยนอก|โถง|พักคอย|รอตรวจ|จ่ายยา|ห้องยา|เภสัช|เวชระเบียน|บัตร|คัดกรอง|ซักประวัติ|การเงิน|เจาะเลือด|ชันสูตร|lab|ตรวจโรค|คลินิก|บริการ)/.test(text)) {
-        return 3;
+      // ===== ระดับ 3 (สีเหลือง): บริการผู้ป่วยนอกทั่วไป =====
+      if (/(opd|ผู้ป่วยนอก|ห้องตรวจ|ตรวจโรค|คัดกรอง|ซักประวัติ)/.test(text)) {
+        return { level: 3, subRank: 302, subLabel: 'ตรวจโรคผู้ป่วยนอก (OPD)' };
+      }
+      if (/(โถง|พักคอย|รอตรวจ|จ่ายยา|ห้องยา|เภสัช)/.test(text)) {
+        return { level: 3, subRank: 303, subLabel: 'โถงพักคอย / ห้องยา' };
+      }
+      if (/(เจาะเลือด|ชันสูตร|\blab\b|เวชระเบียน|บัตร|การเงิน|คลินิก|บริการ)/.test(text)) {
+        return { level: 3, subRank: 304, subLabel: 'บริการสนับสนุนผู้ป่วยนอก' };
       }
 
-      // ระดับ 4: สำนักงาน / สนับสนุน
-      return 4;
+      // ===== ระดับ 4 (สีฟ้า): สำนักงาน / สนับสนุน =====
+      if (/(ประชุม|ศูนย์|โภชนาการ|ครัว|จ่ายกลาง|ซักฟอก|ประกัน|สังคมสงเคราะห์)/.test(text)) {
+        return { level: 4, subRank: 401, subLabel: 'สนับสนุนบริการ / พื้นที่ส่วนรวม' };
+      }
+      return { level: 4, subRank: 402, subLabel: 'สำนักงาน / บริหารทั่วไป' };
+    }
+
+    // ตัวเปรียบเทียบเรียงลำดับความเร่งด่วนเชิงลึก ใช้ร่วมกันทุกกรอบทั้งหน้าเว็บ
+    function compareRoomUrgency(a, b) {
+      // 1. ระดับความเร่งด่วนหลัก (1 แดง -> 2 ส้ม -> 3 เหลือง -> 4 ฟ้า)
+      if (a.vulnLevel !== b.vulnLevel) return a.vulnLevel - b.vulnLevel;
+      // 2. ลำดับความเปราะบางเชิงคลินิกภายในสีเดียวกัน (เช่น NICU -> ICU -> OR -> LR -> ER -> ไตเทียม -> แยกโรค -> Ward -> พิเศษ)
+      const rankA = a.urgencyRank || (a.vulnLevel * 100 + 99);
+      const rankB = b.urgencyRank || (b.vulnLevel * 100 + 99);
+      if (rankA !== rankB) return rankA - rankB;
+      // 3. ห้องที่ยังไม่มีอุปกรณ์ป้องกันฝุ่นเลย (ไม่มีเครื่องฟอก/CADR) ขึ้นก่อนห้องที่มีอยู่แล้วบางส่วน
+      const aNoEquip = (!a.hasPositive && a.diyPositiveCount === 0 && a.purifierCount === 0 && !a.hasExplicitCadr) ? 0 : 1;
+      const bNoEquip = (!b.hasPositive && b.diyPositiveCount === 0 && b.purifierCount === 0 && !b.hasExplicitCadr) ? 0 : 1;
+      if (aNoEquip !== bNoEquip) return aNoEquip - bNoEquip;
+      // 4. ห้องที่มีจำนวนห้องย่อยมากกว่า (กระทบผู้ป่วย/พื้นที่มากกว่า) ขึ้นก่อน
+      const aRooms = a.subRoomCount || 1;
+      const bRooms = b.subRoomCount || 1;
+      if (aRooms !== bRooms) return bRooms - aRooms;
+      // 5. เรียงตามชื่อห้อง (ก-ฮ)
+      return a.room.localeCompare(b.room, 'th');
     }
 
     function calcDiyPosSetsNeeded(requiredCadr) {
@@ -1546,7 +1625,7 @@
           : (reg68 && !reg69 ? 'DROPPED69' : 'NONE'));
 
         const subRoomCount = detectSubRoomCount(rawRoom, rawRemark);
-        const vulnLevel = classifyVulnerability(rawRoom, rawBuilding, rawRemark);
+        const vulnInfo = classifyVulnerabilityDetail(rawRoom, rawBuilding, rawRemark);
 
         const rec = {
           id: `room_${i}`,
@@ -1566,7 +1645,9 @@
           reg68,
           reg69,
           regStatus,
-          vulnLevel
+          vulnLevel: vulnInfo.level,
+          urgencyRank: vulnInfo.subRank,
+          urgencySubLabel: vulnInfo.subLabel
         };
 
         recomputeRecordMetrics(rec);
@@ -2014,7 +2095,7 @@
       document.getElementById('kpiTotalSub').textContent = `ครอบคลุม ${formatNumber(buildingsCount)} อาคาร`;
 
       // KPI 2: ลงทะเบียนปี 69 แล้ว (มี Positive กี่ห้อง • เครื่องฟอกกี่ห้อง)
-      const reg69List = all.filter(r => r.reg69);
+      const reg69List = all.filter(r => r.reg69).sort(compareRoomUrgency);
       const reg69Rooms = sumRooms(reg69List);
       const reg69PosRooms = sumRooms(reg69List.filter(r => r.hasPositive || r.diyPositiveCount > 0));
       const reg69PurifierOnlyRooms = sumRooms(reg69List.filter(r => !(r.hasPositive || r.diyPositiveCount > 0) && (r.purifierCount > 0 || r.hasExplicitCadr)));
@@ -2037,12 +2118,12 @@
 
       // ความคืบหน้าการขึ้นทะเบียน 68 -> 69
       const reg68List = all.filter(r => r.reg68);
-      const droppedList = all.filter(r => r.regStatus === 'DROPPED69');
+      const droppedList = all.filter(r => r.regStatus === 'DROPPED69').sort(compareRoomUrgency);
 
       document.getElementById('reg68Total').textContent = formatNumber(sumRooms(reg68List));
       document.getElementById('reg69AllTotal').textContent = formatNumber(reg69Rooms);
 
-      // รายชื่อห้องที่ขึ้นทะเบียนปี 2569 ทั้งหมด
+      // รายชื่อห้องที่ขึ้นทะเบียนปี 2569 ทั้งหมด (เรียงตามความเร่งด่วนเชิงลึก)
       const reg69Container = document.getElementById('reg69ListContainer');
       if (reg69List.length > 0) {
         reg69Container.classList.remove('hidden');
@@ -2051,9 +2132,12 @@
           <div class="flex flex-wrap gap-1.5">
             ${reg69List.map(r => {
               const u = r.subRoomCount || 1;
+              const v = VULN_META[r.vulnLevel];
               return `
                 <button type="button" onclick="openDetailModal('${r.id}')"
+                  title="ระดับ ${r.vulnLevel}: ${escapeHtml(r.urgencySubLabel || v.short)}"
                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-brand-50 hover:bg-brand-100 text-brand-900 border border-brand-200 transition cursor-pointer">
+                  <span class="w-2 h-2 rounded-full ${v.barCls} shrink-0"></span>
                   <span>${escapeHtml(r.room)}</span>
                   ${u > 1 ? `<span class="px-1.5 py-0.2 rounded bg-brand-200/80 text-[10px] font-bold">${u} ห้อง</span>` : ''}
                 </button>
@@ -2065,7 +2149,7 @@
         reg69Container.classList.add('hidden');
       }
 
-      // รายชื่อห้องที่เคยขึ้นทะเบียนปี 2568 แต่ยังไม่ต่อปี 2569
+      // รายชื่อห้องที่เคยขึ้นทะเบียนปี 2568 แต่ยังไม่ต่อปี 2569 (เรียงตามความเร่งด่วนเชิงลึก)
       const droppedContainer = document.getElementById('droppedListContainer');
       if (droppedList.length > 0) {
         const droppedRooms = sumRooms(droppedList);
@@ -2075,9 +2159,12 @@
           <div class="flex flex-wrap gap-1.5">
             ${droppedList.map(r => {
               const u = r.subRoomCount || 1;
+              const v = VULN_META[r.vulnLevel];
               return `
                 <button type="button" onclick="openDetailModal('${r.id}')"
+                  title="ระดับ ${r.vulnLevel}: ${escapeHtml(r.urgencySubLabel || v.short)}"
                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 transition cursor-pointer">
+                  <span class="w-2 h-2 rounded-full ${v.barCls} shrink-0"></span>
                   <span>${escapeHtml(r.room)}</span>
                   ${u > 1 ? `<span class="px-1.5 py-0.2 rounded bg-rose-200/80 text-[10px] font-bold">${u} ห้อง</span>` : ''}
                 </button>
@@ -2108,10 +2195,10 @@
       if (elNoAc) elNoAc.textContent = `${formatNumber(noAcRooms)} ห้อง`;
       if (elNeg) elNeg.textContent = `${formatNumber(negRooms)} ห้อง`;
 
-      // กรองห้องที่ต้องปรับปรุงตามตัวกรองของแท็บ priority
+      // กรองห้องที่ต้องปรับปรุงตามตัวกรองของแท็บ priority (เรียงตามความเปราะบางเชิงลึก)
       const filtered = getTabFilteredRecords('priority')
         .filter(r => r.needsUpgrade)
-        .sort((a, b) => a.vulnLevel - b.vulnLevel || a.room.localeCompare(b.room, 'th'));
+        .sort(compareRoomUrgency);
 
       const totalUpgradeRooms = sumRooms(filtered);
       const countBadge = document.getElementById('priorityCountBadge');
@@ -2131,7 +2218,7 @@
         return;
       }
 
-      // จัดกลุ่มห้องลง 4 กรอบ
+      // จัดกลุ่มห้องลง 4 กรอบ และเรียงตามความเร่งด่วน (1 -> 4) ในทุกกรอบ
       const grouped = { purifier: [], diy_pos: [], hepa_ac: [], defer: [] };
       filtered.forEach(r => {
         const assign = getRoomAssignment(r);
@@ -2140,7 +2227,7 @@
       });
 
       boardEl.innerHTML = BOARD_METHODS.map(m => {
-        const items = grouped[m.key];
+        const items = grouped[m.key].sort(compareRoomUrgency);
         const boxRoomsCount = sumRooms(items);
         let boxQtySum = 0;
         let boxCostSum = 0;
@@ -2165,8 +2252,8 @@
               const bracketText = m.key === 'defer' ? `${u} ห้อง` : `${formatNumber(qty)}`;
 
               const tooltip = m.key === 'defer'
-                ? `${r.room} (${r.building}) • ชะลอไว้ก่อน (${u} ห้อง) • 0 บาท — คลิกเพื่อย้ายกรอบ หรือลากวาง`
-                : `${r.room} (${r.building}) • ${u} ห้องย่อย • ${formatNumber(qty)} ${m.unitLabel} • งบ ${formatNumber(cost)} บาท${isCustom ? ' (ปรับจำนวนเอง)' : ''} — คลิกเพื่อจัดการ / ลากย้ายกรอบ`;
+                ? `${r.room} (${r.building}) • ระดับ ${r.vulnLevel} (${r.urgencySubLabel}) • ชะลอไว้ก่อน (${u} ห้อง) • 0 บาท — คลิกเพื่อย้ายกรอบ หรือลากวาง`
+                : `${r.room} (${r.building}) • ระดับ ${r.vulnLevel} (${r.urgencySubLabel}) • ${u} ห้องย่อย • ${formatNumber(qty)} ${m.unitLabel} • งบ ${formatNumber(cost)} บาท${isCustom ? ' (ปรับจำนวนเอง)' : ''} — คลิกเพื่อจัดการ / ลากย้ายกรอบ`;
 
               return `
                 <div role="button" tabindex="0" draggable="true"
@@ -2276,7 +2363,7 @@
     }
 
     function renderAuditView() {
-      const filtered = getTabFilteredRecords('audit').sort((a, b) => a.sortScore - b.sortScore || a.room.localeCompare(b.room, 'th'));
+      const filtered = getTabFilteredRecords('audit').sort(compareRoomUrgency);
       const totalRooms = sumRooms(filtered);
 
       const summaryEl = document.getElementById('auditTableSummary');
@@ -2344,6 +2431,7 @@
             </td>
             <td class="px-3 py-3 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${v.badgeCls}">ระดับ ${r.vulnLevel}</span>
+              <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(r.urgencySubLabel || '')}</div>
             </td>
             <td class="px-3 py-3">
               <div class="flex flex-wrap gap-1 text-[10px]">${equipBadges.join('')}</div>
@@ -2493,7 +2581,7 @@
 
       document.getElementById('actionModalBody').innerHTML = `
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${v.badgeCls}">${v.short}</span>
+          <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${v.badgeCls}">ระดับ ${r.vulnLevel}: ${escapeHtml(r.urgencySubLabel || v.short)}</span>
           <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${r.actionBadgeCls}">${escapeHtml(r.actionLabel)}</span>
         </div>
 
@@ -2643,7 +2731,7 @@
     function copyBudgetSummary() {
       const upgradeList = getTabFilteredRecords('priority')
         .filter(r => r.needsUpgrade)
-        .sort((a, b) => a.vulnLevel - b.vulnLevel || a.room.localeCompare(b.room, 'th'));
+        .sort(compareRoomUrgency);
 
       let pQty = 0, dQty = 0, hQty = 0, activeRooms = 0, deferRooms = 0;
       const groups = { purifier: [], diy_pos: [], hepa_ac: [], defer: [] };
@@ -2679,7 +2767,6 @@
         `3) ติดแผ่นกรอง HEPA ที่แอร์: ${formatNumber(hQty)} ห้อง x ${formatNumber(state.unitPrices.hepa_ac)} = ${formatNumber(hCost)} บาท`,
         `--------------------------------------------------`,
         `ประมาณการงบประมาณรวมทั้งสิ้น: ${formatNumber(total)} บาท`,
-        `*หมายเหตุ: ราคาอุปกรณ์และงบประมาณข้างต้นเป็นเพียงราคาประมาณการเบื้องต้นเท่านั้น ไม่ใช่ราคาจัดซื้อจริง`,
         ``,
         groups.purifier.length ? `[เครื่องฟอกอากาศ] ${groups.purifier.join(', ')}` : '',
         groups.diy_pos.length ? `[DIY Positive] ${groups.diy_pos.join(', ')}` : '',
